@@ -21,8 +21,9 @@ import pandas as pd
 from . import analysis, data, factors, portfolio, universe
 from .run import ROOT, Paths, _clean
 
-# weights; a factor listed in "invert" counts the other way round (100 - score)
-VARIANTS = {
+# weights; a factor listed in "invert" counts the other way round (100 - score);
+# "cfg" changes the portfolio rules for that variant only
+WEIGHTINGS = {
     "Current mix": {"weights": {"trend": .25, "momentum": .25, "elliott": .20, "relative_strength": .15, "volatility": .05}},
     "Buy the dip": {"weights": {"trend": .25, "momentum": .25, "elliott": .20, "relative_strength": .15, "volatility": .05},
                     "invert": ["trend", "momentum", "relative_strength"]},
@@ -30,6 +31,17 @@ VARIANTS = {
     "Steady shares": {"weights": {"volatility": .60, "trend": .20, "elliott": .20}},
     "Strong get stronger": {"weights": {"relative_strength": .60, "trend": .20, "momentum": .20}},
 }
+
+_NO_STEADY = {"trend": .25, "momentum": .25, "elliott": .20, "relative_strength": .15}
+HOLDING = {
+    "Current: 5 shares, 20-day review": {"weights": WEIGHTINGS["Current mix"]["weights"]},
+    "No steadiness: 5 shares, 20-day": {"weights": _NO_STEADY},
+    "No steadiness: 5 shares, 40-day": {"weights": _NO_STEADY, "cfg": {"hold_days": 40}},
+    "No steadiness: 10 shares, 20-day": {"weights": _NO_STEADY, "cfg": {"top_n": 10, "keep_rank": 25}},
+    "No steadiness: 10 shares, 40-day": {"weights": _NO_STEADY, "cfg": {"top_n": 10, "keep_rank": 25, "hold_days": 40}},
+}
+
+SETS = {"weightings": WEIGHTINGS, "holding": HOLDING}
 
 
 def combine(f: pd.DataFrame, spec: dict) -> pd.DataFrame:
@@ -43,7 +55,8 @@ def combine(f: pd.DataFrame, spec: dict) -> pd.DataFrame:
     return out.sort_values("score", ascending=False)
 
 
-def run(p: Paths, synthetic: bool, days: int) -> dict:
+def run(p: Paths, synthetic: bool, days: int, which: str = "holding") -> dict:
+    variants = SETS[which]
     cfg = json.loads(p.config.read_text())
     uni = universe.load(p.universe)
     umap = {r["yahoo"]: r for r in uni}
@@ -59,15 +72,16 @@ def run(p: Paths, synthetic: bool, days: int) -> dict:
 
     halves = [(dates[0], dates[len(dates) // 2 - 1]), (dates[len(dates) // 2], dates[-1])]
     results = {}
-    for name, spec in VARIANTS.items():
-        state = portfolio.new_state(cfg)
+    for name, spec in variants.items():
+        vcfg = {**cfg, **spec.get("cfg", {})}
+        state = portfolio.new_state(vcfg)
         hist, trades, rows = [], [], []
         for d in dates:
             sc = combine(daily[d], spec) if d in daily else None
             if sc is not None:
                 rows.extend({"date": d.strftime("%Y-%m-%d"), "symbol": s, "score": r["score"],
                              **{f: r[f] for f in factors.FACTORS}} for s, r in sc.iterrows())
-            out = portfolio.step(state, md, ind, d, umap, cfg, sc)
+            out = portfolio.step(state, md, ind, d, umap, vcfg, sc)
             hist.append(out["history"])
             trades.extend(out["trades"])
         h = pd.DataFrame(hist).set_index("date")
@@ -83,12 +97,12 @@ def run(p: Paths, synthetic: bool, days: int) -> dict:
                 {"value": cfg["starting_cash_gbp"], "avg_share_value": cfg["starting_cash_gbp"],
                  "ftse_value": cfg["starting_cash_gbp"]})
             sub = scored[(scored["date"] >= a) & (scored["date"] <= b)].dropna(subset=["fwd_20"])
-            top = sub[sub["rank"] <= 5]
+            top = sub[sub["rank"] <= vcfg["top_n"]]
             pct = lambda col: round((seg[col].iloc[-1] / start[col] - 1) * 100, 2)  # noqa: E731
             return {
                 "from": a, "to": b, "return_pct": pct("value"), "avg_share_pct": pct("avg_share_value"),
                 "ftse_pct": pct("ftse_value"),
-                "top5_vs_avg_20d_pct": round(float(top["xa_20"].mean() * 100), 2) if len(top) else None,
+                "topn_vs_avg_20d_pct": round(float(top["xa_20"].mean() * 100), 2) if len(top) else None,
             }
 
         summ = analysis.summarise(scored)
@@ -114,7 +128,8 @@ def run(p: Paths, synthetic: bool, days: int) -> dict:
         "synthetic": synthetic, "from": dates[0].strftime("%Y-%m-%d"), "to": dates[-1].strftime("%Y-%m-%d"),
         "dates": [d.strftime("%Y-%m-%d") for d in dates], "variants": results, "factor_ic": fac,
     }
-    (p.data / "experiments.json").write_text(json.dumps(_clean(out), allow_nan=False, default=str))
+    out["set"] = which
+    (p.data / f"experiments_{which}.json").write_text(json.dumps(_clean(out), allow_nan=False, default=str))
     return out
 
 
@@ -122,9 +137,10 @@ def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--synthetic", action="store_true")
     ap.add_argument("--days", type=int, default=500)
+    ap.add_argument("--set", default="holding", choices=list(SETS))
     ap.add_argument("--root", default=str(ROOT))
     a = ap.parse_args(argv)
-    run(Paths(Path(a.root)), a.synthetic, a.days)
+    run(Paths(Path(a.root)), a.synthetic, a.days, a.set)
 
 
 if __name__ == "__main__":

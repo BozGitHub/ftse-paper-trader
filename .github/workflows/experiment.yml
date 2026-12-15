@@ -6,6 +6,9 @@ on:
       days:
         description: "Trading days to test (500 = about 2 years)"
         default: "500"
+      set:
+        description: "Which comparison: holding or weightings"
+        default: "holding"
 
 permissions:
   contents: write
@@ -25,12 +28,12 @@ jobs:
           python-version: "3.12"
           cache: pip
       - run: pip install -r requirements.txt
-      - run: python -m trader.experiment --days ${{ inputs.days }}
+      - run: python -m trader.experiment --days ${{ inputs.days }} --set ${{ inputs.set }}
       - name: Save results
         run: |
           git config user.name "paper-trader-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git pull --rebase --autostash
-          git add data/experiments.json
+          git add data/experiments_*.json
           git diff --cached --quiet || git commit -m "Weighting comparison $(date -u +%F)"
           git push
