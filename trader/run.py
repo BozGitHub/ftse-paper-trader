@@ -132,9 +132,10 @@ def run_live(p: Paths, synthetic: bool = False) -> int:
     if len(scores_df):
         ld = scores_df["date"].max()
         latest = scores_df[scores_df["date"] == ld].set_index("symbol")
+        latest["rank"] = latest["score"].rank(ascending=False, method="first").astype(int)
         # attach today's wave labels if we scored today
         if new_days and latest_quality and latest_quality["ok"]:
-            latest = latest.join(last_scores[["wave", "wave_dir", "wave_conf", "rsi", "rank"]], how="left")
+            latest = latest.join(last_scores[["wave", "wave_dir", "wave_conf", "rsi"]], how="left")
 
     ok = latest_quality is None or latest_quality["ok"]
     status = {
@@ -189,11 +190,13 @@ def run_backtest(p: Paths, synthetic: bool = False, days: int | None = None) -> 
         "generated": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "synthetic": synthetic,
         "history": hist, "trades": trades[-300:], "outcome": outcome,
+        "picks": analysis.pick_results(trades, md, list(umap)),
         "summary": {
             "start": h["date"].iloc[0], "end": h["date"].iloc[-1],
             "final_value": float(h["value"].iloc[-1]),
             "return_pct": round((h["value"].iloc[-1] / cfg["starting_cash_gbp"] - 1) * 100, 2),
             "ftse_return_pct": round((h["ftse_value"].iloc[-1] / cfg["starting_cash_gbp"] - 1) * 100, 2),
+            "avg_share_return_pct": round((h["avg_share_value"].iloc[-1] / cfg["starting_cash_gbp"] - 1) * 100, 2),
             "max_drawdown_pct": round(float((h["value"] / h["value"].cummax() - 1).min() * 100), 2),
             "trades": len(trades), "costs": round(state["costs_paid"], 2),
             "dividends": round(state["dividends_received"], 2),
@@ -224,6 +227,9 @@ def build_dashboard(p, cfg, state, md, umap, latest, outcome, status):
             "price": round(px, 3), "value": round(value, 2), "pnl": round(pnl, 2),
             "pnl_pct": round(pnl / pos["cost_gbp"] * 100, 2),
             "score": None if sc is None else float(sc["score"]),
+            "rank": None if sc is None or "rank" not in sc or pd.isna(sc.get("rank")) else int(sc["rank"]),
+            "entry_rank": pos.get("entry_rank"),
+            "review_from": pos.get("review_from", pos["entry_date"]),
             "wave": None if sc is None or "wave" not in sc or pd.isna(sc.get("wave")) else sc["wave"],
         })
         sectors[pos["industry"]] = sectors.get(pos["industry"], 0) + value
@@ -245,6 +251,7 @@ def build_dashboard(p, cfg, state, md, umap, latest, outcome, status):
 
     start = cfg["starting_cash_gbp"]
     ftse_val = float(hist["ftse_value"].iloc[-1]) if len(hist) else start
+    avg_val = state.get("avg_share_value") or start
     dash = {
         "generated": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "status": status,
@@ -253,6 +260,8 @@ def build_dashboard(p, cfg, state, md, umap, latest, outcome, status):
             "return_pct": round((total / start - 1) * 100, 2), "cash": round(state["cash"], 2),
             "invested": round(invested, 2), "ftse_value": round(ftse_val, 2),
             "ftse_return_pct": round((ftse_val / start - 1) * 100, 2),
+            "avg_share_value": round(avg_val, 2),
+            "avg_share_return_pct": round((avg_val / start - 1) * 100, 2),
             "dividends": round(state["dividends_received"], 2), "costs": round(state["costs_paid"], 2),
             "days": state["days_processed"], "holdings": len(state["positions"]),
         },
@@ -264,13 +273,14 @@ def build_dashboard(p, cfg, state, md, umap, latest, outcome, status):
         "ranking": ranking,
         "outcome": outcome,
         "weights": cfg["weights"],
-        "rules": {k: cfg[k] for k in ("buy_score", "sell_score", "stop_loss_pct", "max_position_pct",
-                                      "max_sector_pct", "max_industry_pct", "cash_buffer_pct",
-                                      "stamp_duty_pct", "spread_pct", "commission_gbp")},
+        "rules": {k: cfg.get(k) for k in ("top_n", "max_per_sector", "hold_days", "keep_rank",
+                                          "stop_loss_pct", "take_profit_pct", "cash_buffer_pct",
+                                          "stamp_duty_pct", "spread_pct", "commission_gbp")},
+        "picks": analysis.pick_results(trades.to_dict("records") if len(trades) else [], md, list(umap))[:100],
     }
     if p.backtest.exists():
         bt = json.loads(p.backtest.read_text())
-        dash["backtest"] = {k: bt[k] for k in ("summary", "history", "outcome", "synthetic", "generated")}
+        dash["backtest"] = {k: bt.get(k) for k in ("summary", "history", "outcome", "synthetic", "generated", "picks")}
         dash["backtest"]["trades"] = bt["trades"][-60:][::-1]
     p.docs.mkdir(exist_ok=True)
     p.dashboard.write_text(json.dumps(_clean(dash), default=str, allow_nan=False))

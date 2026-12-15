@@ -90,13 +90,18 @@ def test_portfolio_rules_hold_over_a_year(md):
             assert t["price"] == pytest.approx(md.open.at[d, t["symbol"]], abs=1e-4)
             assert t["symbol"] in {o["symbol"] for o in prev_pending}
             if t["side"] == "BUY":
-                assert t["value_gbp"] <= before_total * CFG["max_position_pct"] * 1.15
-        # sector and industry limits, with room for price moves since buying
-        total, _ = portfolio.portfolio_value(state, md, d)
-        by_ind = {}
+                assert t["value_gbp"] <= before_total * (1 - CFG["cash_buffer_pct"]) / CFG["top_n"] * 1.1
+        # never more than top_n holdings, never more than max_per_sector in one sector
+        assert len(state["positions"]) <= CFG["top_n"]
+        per_sec = {}
         for p in state["positions"].values():
-            by_ind[p["industry"]] = by_ind.get(p["industry"], 0) + p["units"] * p.get("last_price", p["entry_price"])
-        assert all(v <= total * CFG["max_industry_pct"] * 1.3 for v in by_ind.values())
+            per_sec[p["sector"]] = per_sec.get(p["sector"], 0) + 1
+        assert all(v <= CFG["max_per_sector"] for v in per_sec.values())
+        # every buy order is for a share ranked near the top that day
+        if scores is not None:
+            for o in state["pending"]:
+                if o["side"] == "BUY" and o["created"] == d.strftime("%Y-%m-%d"):
+                    assert o["rank"] <= 20
         prev_pending = list(state["pending"])
     total, _ = portfolio.portfolio_value(state, md, md.dates[-1])
     assert total > 0 and state["days_processed"] == 250

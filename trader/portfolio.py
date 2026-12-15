@@ -124,6 +124,7 @@ def step(state: dict, md, ind, date, universe: dict, cfg: dict, scores: pd.DataF
                 "cost_gbp": amount + cfg["commission_gbp"], "name": info.get("name", sym),
                 "sector": info.get("sector", "Unclassified"), "industry": info.get("industry", "Unclassified"),
                 "peak": px, "dividends": 0.0, "entry_score": order.get("score"),
+                "entry_rank": order.get("rank"),
             }
             state["positions"][sym] = p
             trades.append(_trade_row(d, "BUY", sym, p, units, px, gross, costs, order["reason"], state["cash"]))
@@ -137,6 +138,19 @@ def step(state: dict, md, ind, date, universe: dict, cfg: dict, scores: pd.DataF
             p["peak"] = max(p["peak"], px)
     total, invested = portfolio_value(state, md, d)
     bench = state["benchmark_units"] * float(md.index.loc[d])
+    # "Average FTSE share": £ value of the same money spread equally over every
+    # member, rebalanced daily. The fair yardstick for "did our picks beat the rest?"
+    if state.get("avg_share_value") is None:
+        state["avg_share_value"] = float(state["starting_cash"])
+    else:
+        pos = md.index.index.get_loc(d)
+        if pos > 0:
+            prev = md.index.index[pos - 1]
+            members = [s for s in universe if s in md.adj.columns]
+            r = (md.adj.loc[d, members] / md.adj.loc[prev, members] - 1).dropna()
+            r = r[(r > -0.5) & (r < 1.0)]
+            if len(r) >= 50:
+                state["avg_share_value"] *= 1 + float(r.mean())
 
     # 4-5. Decide tomorrow's orders.
     if scores is not None:
@@ -148,86 +162,89 @@ def step(state: dict, md, ind, date, universe: dict, cfg: dict, scores: pd.DataF
         "date": state["last_date"], "value": round(total, 2), "cash": round(state["cash"], 2),
         "invested": round(invested, 2), "ftse_value": round(bench, 2),
         "ftse_index": round(float(md.index.loc[d]), 2), "holdings": len(state["positions"]),
+        "avg_share_value": round(state["avg_share_value"], 2),
     }
     return {"trades": trades, "history": history, "notes": notes}
 
 
+def _held_days(md, since, d) -> int:
+    return len(md.index.loc[pd.Timestamp(since):d]) - 1
+
+
 def _decide(state, md, d, universe, cfg, scores, total, notes):
+    """Top-N strategy: hold the N best-scored shares; review each one after
+    `hold_days`; stop-loss and take-profit apply at any time."""
     pending_syms = {o["symbol"] for o in state["pending"]}
     held = state["positions"]
+    cooldown = state.setdefault("cooldown", {})
+    ranks = scores["rank"]
     sells = {}
 
-    # Exits.
     for sym, p in held.items():
         if sym in pending_syms:
             continue
         px = p.get("last_price", p["entry_price"])
-        held_days = len(md.index.loc[pd.Timestamp(p["entry_date"]):d]) - 1
-        if px <= p["entry_price"] * (1 - cfg["stop_loss_pct"]):
-            sells[sym] = f"Stop-loss: down {1 - px / p['entry_price']:.0%} from entry"
+        change = px / p["entry_price"] - 1
+        if change <= -cfg["stop_loss_pct"]:
+            sells[sym] = f"Stop-loss: down {-change:.0%}"
+        elif cfg.get("take_profit_pct") and change >= cfg["take_profit_pct"]:
+            sells[sym] = f"Take-profit: up {change:.0%}"
         elif sym not in universe:
             sells[sym] = "Left the FTSE 100"
-        elif sym in scores.index and held_days >= cfg["min_hold_days"] and scores.at[sym, "score"] < cfg["sell_score"]:
-            sells[sym] = f"Score fell to {scores.at[sym, 'score']:.0f}"
-
-    # Swap: if nearly fully invested and a much better share is waiting, sell the weakest.
-    candidates = scores[(scores["score"] >= cfg["buy_score"])
-                        & ~scores.index.isin(list(held)) & ~scores.index.isin(list(pending_syms))]
-    spare = state["cash"] - total * cfg["cash_buffer_pct"]
-    if spare < total * cfg["min_position_pct"] and len(candidates):
-        keep = [s for s in held if s not in sells and s in scores.index]
-        if keep:
-            weakest = min(keep, key=lambda s: scores.at[s, "score"])
-            best = candidates.iloc[0]
-            held_days = len(md.index.loc[pd.Timestamp(held[weakest]["entry_date"]):d]) - 1
-            if (best["score"] - scores.at[weakest, "score"] >= cfg["swap_margin"]
-                    and held_days >= cfg.get("swap_min_hold_days", cfg["min_hold_days"])):
-                sells[weakest] = (f"Swapped for a better share (score {scores.at[weakest, 'score']:.0f} "
-                                  f"vs {best['score']:.0f})")
+        elif _held_days(md, p.get("review_from", p["entry_date"]), d) >= cfg["hold_days"] and sym in ranks:
+            r = int(ranks[sym])
+            if r <= cfg["keep_rank"]:
+                p["review_from"] = d.strftime("%Y-%m-%d")
+                notes.append(f"Review: keeping {p['name']} (now ranked #{r})")
+            else:
+                sells[sym] = f"{cfg['hold_days']}-day review: dropped to rank #{r}"
 
     expected_cash = state["cash"]
     for sym, why in sells.items():
         p = held[sym]
-        expected_cash += p["units"] * p.get("last_price", p["entry_price"]) * (1 - cfg["spread_pct"])
+        expected_cash += p["units"] * p.get("last_price", p["entry_price"]) * (1 - cfg["spread_pct"]) - cfg["commission_gbp"]
         state["pending"].append({"side": "SELL", "symbol": sym, "reason": why,
                                  "created": d.strftime("%Y-%m-%d"), "age": 0})
+        cooldown[sym] = d.strftime("%Y-%m-%d")
 
-    # Buys, best scores first, within the limits.
-    exposure_sector, exposure_industry = {}, {}
-    for sym, p in held.items():
-        if sym in sells:
-            continue
-        v = p["units"] * p.get("last_price", p["entry_price"])
-        exposure_sector[p["sector"]] = exposure_sector.get(p["sector"], 0) + v
-        exposure_industry[p["industry"]] = exposure_industry.get(p["industry"], 0) + v
-    for o in state["pending"]:
-        if o["side"] == "BUY":
-            info = universe.get(o["symbol"], {})
-            exposure_sector[info.get("sector")] = exposure_sector.get(info.get("sector"), 0) + o["amount_gbp"]
-            exposure_industry[info.get("industry")] = exposure_industry.get(info.get("industry"), 0) + o["amount_gbp"]
-            expected_cash -= o["amount_gbp"]
+    staying = [s for s in held if s not in sells]
+    buying = [o for o in state["pending"] if o["side"] == "BUY"]
+    for o in buying:
+        expected_cash -= o["amount_gbp"] + cfg["commission_gbp"]
+    slots = cfg["top_n"] - len(staying) - len(buying)
+    if slots <= 0:
+        return
 
-    spend = expected_cash - total * cfg["cash_buffer_pct"]
-    span = max(1e-9, 100 - cfg["buy_score"])
-    bought = 0
-    for sym, row in candidates.iterrows():
-        if bought >= cfg["max_new_buys_per_day"] or spend < cfg["min_trade_gbp"]:
+    per_sector = {}
+    for s in staying + [o["symbol"] for o in buying]:
+        sec = universe.get(s, held.get(s, {})).get("sector", "Unclassified")
+        per_sector[sec] = per_sector.get(sec, 0) + 1
+
+    # Each slot gets an equal share of the portfolio (less the cash buffer).
+    target = total * (1 - cfg["cash_buffer_pct"]) / cfg["top_n"]
+    for sym, row in scores.iterrows():
+        if slots <= 0:
             break
-        if sym not in universe:
+        if sym in held or sym in pending_syms or sym not in universe:
             continue
-        info = universe[sym]
-        pct = cfg["min_position_pct"] + (cfg["max_position_pct"] - cfg["min_position_pct"]) * min(1, (row["score"] - cfg["buy_score"]) / span)
-        amount = total * pct
-        amount = min(amount, total * cfg["max_sector_pct"] - exposure_sector.get(info["sector"], 0))
-        amount = min(amount, total * cfg["max_industry_pct"] - exposure_industry.get(info["industry"], 0))
-        amount = min(amount, spend)
+        if row["score"] < cfg.get("min_buy_score", 0):
+            break
+        last_sold = cooldown.get(sym)
+        if last_sold and _held_days(md, last_sold, d) < cfg["rebuy_cooldown_days"]:
+            continue
+        sec = universe[sym]["sector"]
+        if per_sector.get(sec, 0) >= cfg["max_per_sector"]:
+            continue
+        amount = min(target, expected_cash - cfg["commission_gbp"])
         if amount < cfg["min_trade_gbp"]:
-            continue
+            notes.append("Not enough cash to fill an empty slot")
+            break
         state["pending"].append({
             "side": "BUY", "symbol": sym, "amount_gbp": round(amount, 2), "score": float(row["score"]),
-            "reason": "Bought: " + reason(row), "created": d.strftime("%Y-%m-%d"), "age": 0,
+            "rank": int(row["rank"]),
+            "reason": f"Bought: ranked #{int(row['rank'])}, " + reason(row),
+            "created": d.strftime("%Y-%m-%d"), "age": 0,
         })
-        exposure_sector[info["sector"]] = exposure_sector.get(info["sector"], 0) + amount
-        exposure_industry[info["industry"]] = exposure_industry.get(info["industry"], 0) + amount
-        spend -= amount
-        bought += 1
+        per_sector[sec] = per_sector.get(sec, 0) + 1
+        expected_cash -= amount + cfg["commission_gbp"]
+        slots -= 1

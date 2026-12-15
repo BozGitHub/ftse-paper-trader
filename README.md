@@ -20,18 +20,24 @@ Each share gets a score from 0 to 100, made up of:
 | Value / dividend | 10% | Earnings yield and dividend yield vs other FTSE 100 shares |
 | Steadiness | 5% | Calmer price history scores higher |
 
-**Rules** (all in `config.json`, so you can change any of them):
+**Strategy: back the top 5, and test whether they beat the rest** (all in `config.json`):
 
-- Buy shares scoring 65 or more, best first, with up to 4 new buys a day
-- Each position is 6–10% of the portfolio (higher score = bigger position)
-- At most 25% in one sector, 40% in one industry, and 5% always kept in cash
-- Sell if the score drops below 45 (after holding at least 5 days), if the price falls 12%
-  from the buy price (stop-loss), or if the company leaves the FTSE 100
-- Swap the weakest holding for a much better share (25+ points higher) after holding 15 days
+- Hold the **5 highest-scoring shares**, about equal amounts each, keeping 5% in cash
+- **At most 2 from any one sector**
+- Each holding is **reviewed after 20 trading days**. It's kept if it's still ranked in the
+  top 15, otherwise it's sold and replaced by the best-ranked share not already held.
+- **Stop-loss:** sell if down 10% from the buy price. **Take-profit:** sell if up 20%.
+- A share that has just been sold can't be bought back for 10 trading days.
 - Costs: 0.5% stamp duty on buys, 0.1% spread each way and £1 per trade. Dividends are paid
   into cash.
 - **Decisions are made after the close and filled at the next day's opening price**, so the
   system never trades at a price it couldn't really have got.
+
+**The test:** results are compared with the FTSE 100 index and with an *average FTSE share*
+(the same money spread equally over all 100). Every pick is also ranked against all 100
+shares over the days it was held. "Finished #12 of 100" means only 11 shares did better.
+The Accuracy tab shows whether shares ranked 1–5 really do better than those ranked 6–10,
+11–20 and so on.
 
 **Safety checks:** if fewer than 90% of shares have good data, or the FTSE 100 figure is
 missing, no new trades are decided that day and the dashboard shows a warning. Prices are

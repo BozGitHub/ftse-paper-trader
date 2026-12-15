@@ -1,35 +1,27 @@
 {
   "starting_cash_gbp": 5000,
-
   "weights": {
     "trend": 0.25,
     "momentum": 0.25,
-    "elliott": 0.20,
+    "elliott": 0.2,
     "relative_strength": 0.15,
-    "value": 0.10,
+    "value": 0.1,
     "volatility": 0.05
   },
-
-  "buy_score": 65,
-  "sell_score": 45,
-  "swap_margin": 25,
-  "swap_min_hold_days": 15,
-  "stop_loss_pct": 0.12,
-  "min_hold_days": 5,
-  "max_new_buys_per_day": 4,
-
-  "max_position_pct": 0.10,
-  "min_position_pct": 0.06,
-  "max_sector_pct": 0.25,
-  "max_industry_pct": 0.40,
+  "top_n": 5,
+  "max_per_sector": 2,
+  "hold_days": 20,
+  "keep_rank": 15,
+  "stop_loss_pct": 0.1,
+  "take_profit_pct": 0.2,
+  "rebuy_cooldown_days": 10,
+  "min_buy_score": 0,
   "cash_buffer_pct": 0.05,
   "min_trade_gbp": 100,
-
   "stamp_duty_pct": 0.005,
   "spread_pct": 0.001,
   "commission_gbp": 1.0,
-
-  "min_valid_tickers_pct": 0.90,
+  "min_valid_tickers_pct": 0.9,
   "pending_order_max_days": 3,
   "backtest_days": 250
 }
