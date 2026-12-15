@@ -1,0 +1,131 @@
+"""Compare different weightings on past prices, side by side.
+
+    python -m trader.experiment            # real data (run on GitHub)
+    python -m trader.experiment --synthetic
+
+Factor scores are worked out once per day, then each weighting is applied to them and
+run through the same top-5 rules, costs and next-day-open fills as the live system.
+Value/dividend is left out: past company figures aren't available for free, so it
+can't be tested fairly.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+from datetime import datetime, timezone
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+from . import analysis, data, factors, portfolio, universe
+from .run import ROOT, Paths, _clean
+
+# weights; a factor listed in "invert" counts the other way round (100 - score)
+VARIANTS = {
+    "Current mix": {"weights": {"trend": .25, "momentum": .25, "elliott": .20, "relative_strength": .15, "volatility": .05}},
+    "Buy the dip": {"weights": {"trend": .25, "momentum": .25, "elliott": .20, "relative_strength": .15, "volatility": .05},
+                    "invert": ["trend", "momentum", "relative_strength"]},
+    "Elliott Wave led": {"weights": {"elliott": .50, "trend": .15, "momentum": .15, "relative_strength": .10, "volatility": .10}},
+    "Steady shares": {"weights": {"volatility": .60, "trend": .20, "elliott": .20}},
+    "Strong get stronger": {"weights": {"relative_strength": .60, "trend": .20, "momentum": .20}},
+}
+
+
+def combine(f: pd.DataFrame, spec: dict) -> pd.DataFrame:
+    out = f.copy()
+    total = 0
+    for k, w in spec["weights"].items():
+        col = 100 - f[k] if k in spec.get("invert", []) else f[k]
+        total = total + w * col
+    out["score"] = (total / sum(spec["weights"].values())).round(1)
+    out["rank"] = out["score"].rank(ascending=False, method="first").astype(int)
+    return out.sort_values("score", ascending=False)
+
+
+def run(p: Paths, synthetic: bool, days: int) -> dict:
+    cfg = json.loads(p.config.read_text())
+    uni = universe.load(p.universe)
+    umap = {r["yahoo"]: r for r in uni}
+    md = data.synthetic(list(umap), days=days + 300) if synthetic else data.download(list(umap), p.data, period="4y")
+    ind = factors.indicators(md)
+    dates = md.dates[-days:]
+
+    daily = {}
+    for d in dates:
+        q = data.quality_check(md, d, list(umap), cfg["min_valid_tickers_pct"])
+        if q["ok"]:
+            daily[d] = factors.score_day(md, ind, d, q["valid"], {}, cfg["weights"], use_fundamentals=False)
+
+    halves = [(dates[0], dates[len(dates) // 2 - 1]), (dates[len(dates) // 2], dates[-1])]
+    results = {}
+    for name, spec in VARIANTS.items():
+        state = portfolio.new_state(cfg)
+        hist, trades, rows = [], [], []
+        for d in dates:
+            sc = combine(daily[d], spec) if d in daily else None
+            if sc is not None:
+                rows.extend({"date": d.strftime("%Y-%m-%d"), "symbol": s, "score": r["score"],
+                             **{f: r[f] for f in factors.FACTORS}} for s, r in sc.iterrows())
+            out = portfolio.step(state, md, ind, d, umap, cfg, sc)
+            hist.append(out["history"])
+            trades.extend(out["trades"])
+        h = pd.DataFrame(hist).set_index("date")
+        scored = analysis.forward_returns(pd.DataFrame(rows), md.close, md.index)
+        picks = analysis.pick_results(trades, md, list(umap))
+        fin = [x["finish"] for x in picks if x["finish"]]
+
+        def period(a, b):
+            a, b = a.strftime("%Y-%m-%d"), b.strftime("%Y-%m-%d")
+            seg = h.loc[a:b]
+            before = h.loc[:a].iloc[:-1]
+            start = before.iloc[-1] if len(before) else pd.Series(
+                {"value": cfg["starting_cash_gbp"], "avg_share_value": cfg["starting_cash_gbp"],
+                 "ftse_value": cfg["starting_cash_gbp"]})
+            sub = scored[(scored["date"] >= a) & (scored["date"] <= b)].dropna(subset=["fwd_20"])
+            top = sub[sub["rank"] <= 5]
+            pct = lambda col: round((seg[col].iloc[-1] / start[col] - 1) * 100, 2)  # noqa: E731
+            return {
+                "from": a, "to": b, "return_pct": pct("value"), "avg_share_pct": pct("avg_share_value"),
+                "ftse_pct": pct("ftse_value"),
+                "top5_vs_avg_20d_pct": round(float(top["xa_20"].mean() * 100), 2) if len(top) else None,
+            }
+
+        summ = analysis.summarise(scored)
+        results[name] = {
+            "spec": spec,
+            "return_pct": round((h["value"].iloc[-1] / cfg["starting_cash_gbp"] - 1) * 100, 2),
+            "avg_share_pct": round((h["avg_share_value"].iloc[-1] / cfg["starting_cash_gbp"] - 1) * 100, 2),
+            "ftse_pct": round((h["ftse_value"].iloc[-1] / cfg["starting_cash_gbp"] - 1) * 100, 2),
+            "max_drawdown_pct": round(float((h["value"] / h["value"].cummax() - 1).min() * 100), 2),
+            "trades": len(trades), "costs": round(state["costs_paid"], 2),
+            "picks": len(fin), "avg_finish": round(float(np.mean(fin)), 1) if fin else None,
+            "rank_bands": [b for b in summ["rank_bands"] if b["horizon"] == 20],
+            "years": [period(a, b) for a, b in halves],
+            "history": h["value"].round(2).tolist(),
+        }
+        print(name, results[name]["return_pct"], results[name]["avg_finish"])
+
+    # single-factor check: does each factor on its own rank shares well?
+    base = pd.concat([daily[d].assign(date=d.strftime("%Y-%m-%d")).reset_index(names="symbol") for d in daily])
+    fac = analysis.summarise(analysis.forward_returns(base, md.close, md.index))["factors"]
+    out = {
+        "generated": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "synthetic": synthetic, "from": dates[0].strftime("%Y-%m-%d"), "to": dates[-1].strftime("%Y-%m-%d"),
+        "dates": [d.strftime("%Y-%m-%d") for d in dates], "variants": results, "factor_ic": fac,
+    }
+    (p.data / "experiments.json").write_text(json.dumps(_clean(out), allow_nan=False, default=str))
+    return out
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--synthetic", action="store_true")
+    ap.add_argument("--days", type=int, default=500)
+    ap.add_argument("--root", default=str(ROOT))
+    a = ap.parse_args(argv)
+    run(Paths(Path(a.root)), a.synthetic, a.days)
+
+
+if __name__ == "__main__":
+    main()
