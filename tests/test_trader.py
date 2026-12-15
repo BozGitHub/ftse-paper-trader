@@ -1,0 +1,148 @@
+import json
+import shutil
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+import pytest
+
+from trader import data, elliott, factors, portfolio, run, universe
+
+ROOT = Path(__file__).resolve().parent.parent
+CFG = json.loads((ROOT / "config.json").read_text())
+UNI = universe.load(ROOT / "data" / "universe.csv")
+UMAP = {r["yahoo"]: r for r in UNI}
+SYMS = list(UMAP)
+
+
+@pytest.fixture(scope="module")
+def md():
+    return data.synthetic(SYMS, days=400)
+
+
+def test_universe_is_complete():
+    assert len(UNI) == 100
+    assert len({r["yahoo"] for r in UNI}) == 100
+    assert all(r["industry"] != "Unclassified" for r in UNI)
+    assert UMAP["BT-A.L"]["epic"] == "BT.A"
+
+
+def test_no_look_ahead(md):
+    """A score for day d must be identical whether or not later data exists."""
+    d = md.dates[-60]
+    full = factors.score_day(md, factors.indicators(md), d, SYMS, {}, CFG["weights"])
+    cut_md = md.upto(d)
+    cut = factors.score_day(cut_md, factors.indicators(cut_md), d, SYMS, {}, CFG["weights"])
+    pd.testing.assert_frame_equal(full.sort_index(), cut.sort_index())
+
+
+def test_currency_conversion_and_fail_closed():
+    idx = pd.bdate_range("2026-01-01", periods=3)
+    df = pd.DataFrame({"A.L": [250.0] * 3, "B.L": [10.0] * 3, "C.L": [5.0] * 3,
+                       "D.L": [8.0] * 3, "E.L": [1.0] * 3}, index=idx)
+    fx = pd.DataFrame({data.FX_GBPUSD: [1.25] * 3, data.FX_EURGBP: [0.85] * 3}, index=idx)
+    cur = {"A.L": "GBp", "B.L": "GBP", "C.L": "USD", "D.L": "EUR", "E.L": "JPY"}
+    warn = []
+    out = data.to_gbp(df, cur, fx, warn)
+    assert out["A.L"].iloc[0] == 2.5
+    assert out["B.L"].iloc[0] == 10.0
+    assert out["C.L"].iloc[0] == pytest.approx(4.0)
+    assert out["D.L"].iloc[0] == pytest.approx(6.8)
+    assert "E.L" not in out and any("E.L" in w for w in warn)
+
+
+def test_pence_glitch_fixed():
+    s = pd.DataFrame({"X.L": [500.0] * 12 + [5.0] + [500.0] * 3})
+    fixed = data.fix_pence_glitches(s)
+    assert fixed["X.L"].iloc[12] == 500.0
+
+
+def test_quality_gate_fails_closed(md):
+    d = md.dates[-1]
+    broken = md.upto(d)
+    broken.close = broken.close.copy()
+    broken.close.loc[d, SYMS[:20]] = np.nan
+    q = data.quality_check(broken, d, SYMS, CFG["min_valid_tickers_pct"])
+    assert not q["ok"] and len(q["valid"]) == 80
+
+
+def test_elliott_reads_wave_three():
+    up = np.linspace(100, 130, 40)
+    down = np.linspace(130, 112, 25)       # ~60% retracement: a textbook wave 2
+    up2 = np.linspace(112, 140, 40)        # breaks above wave 1's top: wave 3
+    pre = np.linspace(105, 100, 20)
+    r = elliott.read_waves(np.concatenate([pre, up, down, up2]))
+    assert r["wave"] == "Wave 3 up" and r["score"] >= 80
+
+
+def test_portfolio_rules_hold_over_a_year(md):
+    state = portfolio.new_state(CFG)
+    ind = factors.indicators(md)
+    prev_pending = []
+    for d in md.dates[-250:]:
+        q = data.quality_check(md, d, SYMS, CFG["min_valid_tickers_pct"])
+        scores = factors.score_day(md, ind, d, q["valid"], {}, CFG["weights"]) if q["ok"] else None
+        before_total, _ = portfolio.portfolio_value(state, md, d)
+        out = portfolio.step(state, md, ind, d, UMAP, CFG, scores)
+        assert state["cash"] >= -0.01, "cash went negative"
+        for t in out["trades"]:
+            # every fill happens at today's open, from an order made on an earlier day
+            assert t["price"] == pytest.approx(md.open.at[d, t["symbol"]], abs=1e-4)
+            assert t["symbol"] in {o["symbol"] for o in prev_pending}
+            if t["side"] == "BUY":
+                assert t["value_gbp"] <= before_total * CFG["max_position_pct"] * 1.15
+        # sector and industry limits, with room for price moves since buying
+        total, _ = portfolio.portfolio_value(state, md, d)
+        by_ind = {}
+        for p in state["positions"].values():
+            by_ind[p["industry"]] = by_ind.get(p["industry"], 0) + p["units"] * p.get("last_price", p["entry_price"])
+        assert all(v <= total * CFG["max_industry_pct"] * 1.3 for v in by_ind.values())
+        prev_pending = list(state["pending"])
+    total, _ = portfolio.portfolio_value(state, md, md.dates[-1])
+    assert total > 0 and state["days_processed"] == 250
+
+
+def test_live_run_is_safe_to_repeat(tmp_path):
+    (tmp_path / "data").mkdir()
+    shutil.copy(ROOT / "config.json", tmp_path)
+    shutil.copy(ROOT / "data" / "universe.csv", tmp_path / "data")
+    p = run.Paths(tmp_path)
+    assert run.run_live(p, synthetic=True) == 0
+    first = json.loads(p.state.read_text())
+    assert run.run_live(p, synthetic=True) == 0   # same day again: nothing new
+    second = json.loads(p.state.read_text())
+    assert first["pending"] == second["pending"] and second["days_processed"] == 1
+    dash = json.loads(p.dashboard.read_text())
+    assert len(dash["ranking"]) == 100 and dash["status"]["ok"]
+
+
+def test_download_parses_yahoo_layout(tmp_path, monkeypatch):
+    """Feed download() a frame shaped like yfinance's output (no network)."""
+    import yfinance as yf
+
+    syms = ["AAA.L", "BBB.L"]
+    allsyms = syms + [data.INDEX_SYMBOL, data.FX_GBPUSD, data.FX_EURGBP]
+    idx = pd.date_range("2026-01-05", periods=5, freq="B", tz="Europe/London")
+    fields = ["Adj Close", "Close", "Dividends", "High", "Low", "Open", "Stock Splits", "Volume"]
+    cols = pd.MultiIndex.from_product([fields, allsyms], names=["Price", "Ticker"])
+    raw = pd.DataFrame(1.0, index=idx, columns=cols)
+    raw[("Close", "AAA.L")] = 250.0
+    raw[("Open", "AAA.L")] = 240.0
+    raw[("Close", "BBB.L")] = 10.0
+    raw[("Close", data.INDEX_SYMBOL)] = 8000.0
+    raw[("Close", data.FX_GBPUSD)] = 1.25
+    raw.loc[idx[2], ("Dividends", "AAA.L")] = 5.0
+    raw["Dividends"] = raw["Dividends"].where(raw["Dividends"] == 5.0, 0.0)
+    monkeypatch.setattr(yf, "download", lambda *a, **k: raw)
+
+    class FakeTicker:
+        def __init__(self, s):
+            self.fast_info = {"currency": {"AAA.L": "GBp", "BBB.L": "USD"}[s]}
+    monkeypatch.setattr(yf, "Ticker", FakeTicker)
+
+    md = data.download(syms, tmp_path)
+    assert md.close["AAA.L"].iloc[-1] == 2.5
+    assert md.open["AAA.L"].iloc[-1] == 2.4
+    assert md.close["BBB.L"].iloc[-1] == pytest.approx(8.0)
+    assert md.dividends["AAA.L"].sum() == pytest.approx(0.05)
+    assert len(md.dates) == 5 and md.index.iloc[-1] == 8000.0

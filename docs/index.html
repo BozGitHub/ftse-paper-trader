@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f1419">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>FTSE Paper Trader</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.js"></script>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--ink:#14181f;--muted:#5f6b7a;--line:#e3e7ec;--up:#0a8f5a;--down:#c8352e;--accent:#2f5bd3;--warn:#b26a00;--chip:#eef1f5}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1419;--card:#171d24;--ink:#e8edf2;--muted:#93a0ae;--line:#26303b;--up:#35c486;--down:#ff6b61;--accent:#7aa2ff;--warn:#f0b04a;--chip:#212a34}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;padding-bottom:calc(72px + env(safe-area-inset-bottom))}
+header{padding:calc(14px + env(safe-area-inset-top)) 16px 6px}
+header h1{font-size:13px;font-weight:600;color:var(--muted);margin:0;letter-spacing:.04em;text-transform:uppercase}
+main{padding:0 12px;max-width:760px;margin:0 auto}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:10px 0}
+.big{font-size:34px;font-weight:700;letter-spacing:-.02em}
+.row{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.muted{color:var(--muted)} .small{font-size:12.5px}
+.up{color:var(--up)} .down{color:var(--down)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat .l{font-size:12px;color:var(--muted)} .stat .v{font-size:17px;font-weight:600}
+.banner{border-radius:12px;padding:10px 12px;margin:10px 0;font-size:13.5px}
+.banner.bad{background:color-mix(in srgb,var(--down) 14%,transparent);border:1px solid color-mix(in srgb,var(--down) 40%,transparent)}
+.banner.note{background:var(--chip);color:var(--muted)}
+h2{font-size:16px;margin:18px 4px 6px}
+.item{border-top:1px solid var(--line);padding:11px 0}
+.item:first-child{border-top:0}
+.name{font-weight:600}
+.chip{display:inline-block;background:var(--chip);border-radius:20px;padding:1px 8px;font-size:11.5px;color:var(--muted);margin-right:4px}
+.bar{height:6px;background:var(--chip);border-radius:3px;overflow:hidden;margin-top:6px}
+.bar>i{display:block;height:100%;background:var(--accent);border-radius:3px}
+.fac{display:grid;grid-template-columns:110px 1fr 34px;gap:8px;align-items:center;font-size:12.5px;margin:5px 0}
+.fac .bar{margin:0}
+details summary{list-style:none;cursor:pointer} details summary::-webkit-details-marker{display:none}
+input,select{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px 10px;width:100%}
+.filters{display:grid;grid-template-columns:1.4fr 1fr;gap:8px;margin:10px 0}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:right;padding:7px 4px;border-top:1px solid var(--line)} th:first-child,td:first-child{text-align:left}
+th{color:var(--muted);font-weight:500;border-top:0}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+nav button{flex:1;background:none;border:0;color:var(--muted);font:inherit;font-size:11px;padding:6px 0;display:flex;flex-direction:column;align-items:center;gap:2px}
+nav button svg{width:22px;height:22px}
+nav button.on{color:var(--accent)}
+.view{display:none} .view.on{display:block}
+canvas{max-height:230px}
+.empty{color:var(--muted);text-align:center;padding:22px 8px}
+</style>
+</head>
+<body>
+<header><h1>FTSE 100 · Paper trader · pretend £</h1></header>
+<main>
+  <div id="status"></div>
+
+  <section class="view on" id="v-home">
+    <div class="card">
+      <div class="muted small">Portfolio value</div>
+      <div class="big" id="value">–</div>
+      <div id="ret" class="small"></div>
+      <div class="grid" style="margin-top:12px">
+        <div class="stat"><div class="l">FTSE 100 equivalent</div><div class="v" id="ftse">–</div></div>
+        <div class="stat"><div class="l">Cash</div><div class="v" id="cash">–</div></div>
+        <div class="stat"><div class="l">Dividends received</div><div class="v" id="divs">–</div></div>
+        <div class="stat"><div class="l">Costs paid</div><div class="v" id="costs">–</div></div>
+      </div>
+    </div>
+    <div class="card"><div class="row"><b>Value vs FTSE 100</b><span class="muted small" id="since"></span></div><canvas id="chart"></canvas></div>
+    <h2>Spread across industries</h2>
+    <div class="card" id="sectors"></div>
+    <h2>Orders for next market open</h2>
+    <div class="card" id="pending"></div>
+  </section>
+
+  <section class="view" id="v-holdings"><h2>Holdings</h2><div class="card" id="holdings"></div></section>
+
+  <section class="view" id="v-rank">
+    <h2>All 100 shares, ranked</h2>
+    <div class="filters"><input id="q" placeholder="Search name or ticker"><select id="ind"><option value="">All industries</option></select></div>
+    <div class="card" id="ranking"></div>
+  </section>
+
+  <section class="view" id="v-trades"><h2>Trade log</h2><div class="card" id="trades"></div></section>
+
+  <section class="view" id="v-check">
+    <h2>Is the score working?</h2>
+    <div class="banner note">Each day's scores are checked against what the share price actually did 5 and 20 trading days later. Treat results as unreliable until there are a few months of data.</div>
+    <div id="live-check"></div>
+    <h2>Practice run over the past year</h2>
+    <div id="bt"></div>
+  </section>
+</main>
+
+<nav>
+  <button class="on" data-v="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Overview</button>
+  <button data-v="holdings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="6" width="18" height="14" rx="2"/><path d="M8 6V4h8v2"/></svg>Holdings</button>
+  <button data-v="rank"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Rankings</button>
+  <button data-v="trades"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 4v16M7 4l-3 3M7 4l3 3M17 20V4M17 20l-3-3M17 20l3-3"/></svg>Trades</button>
+  <button data-v="check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12l5 5L20 6"/></svg>Accuracy</button>
+</nav>
+
+<script>
+const $ = id => document.getElementById(id);
+const gbp = v => v == null ? "–" : "£" + Number(v).toLocaleString("en-GB", {minimumFractionDigits: 2, maximumFractionDigits: 2});
+const pct = v => v == null ? "–" : (v > 0 ? "+" : "") + Number(v).toFixed(2) + "%";
+const cls = v => v > 0 ? "up" : v < 0 ? "down" : "";
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const FACTORS = [["trend","Trend"],["momentum","Momentum"],["elliott","Elliott Wave"],["relative_strength","vs FTSE"],["value","Value/dividend"],["volatility","Steadiness"]];
+const charts = {};
+
+document.querySelectorAll("nav button").forEach(b => b.onclick = () => {
+  document.querySelectorAll("nav button").forEach(x => x.classList.toggle("on", x === b));
+  document.querySelectorAll(".view").forEach(v => v.classList.toggle("on", v.id === "v-" + b.dataset.v));
+  window.scrollTo(0, 0);
+});
+
+function lineChart(id, hist, label) {
+  const css = getComputedStyle(document.documentElement);
+  const c = n => css.getPropertyValue(n).trim();
+  if (charts[id]) charts[id].destroy();
+  charts[id] = new Chart($(id), {
+    type: "line",
+    data: {labels: hist.map(h => h.date), datasets: [
+      {label: label || "Portfolio", data: hist.map(h => h.value), borderColor: c("--accent"), borderWidth: 2, pointRadius: 0, tension: .2},
+      {label: "FTSE 100", data: hist.map(h => h.ftse_value), borderColor: c("--muted"), borderWidth: 1.5, borderDash: [4, 4], pointRadius: 0, tension: .2},
+    ]},
+    options: {responsive: true, maintainAspectRatio: false, interaction: {mode: "index", intersect: false},
+      plugins: {legend: {labels: {color: c("--muted"), boxWidth: 12}}, tooltip: {callbacks: {label: x => x.dataset.label + ": " + gbp(x.parsed.y)}}},
+      scales: {x: {ticks: {color: c("--muted"), maxTicksLimit: 4, maxRotation: 0, callback(v) { return new Date(this.getLabelForValue(v)).toLocaleDateString("en-GB", {day: "numeric", month: "short", year: "2-digit"}); }}, grid: {display: false}},
+               y: {ticks: {color: c("--muted"), callback: v => "£" + v.toLocaleString("en-GB")}, grid: {color: c("--line")}}}}
+  });
+  $(id).parentElement.style.height = "250px";
+}
+
+function facBars(r) {
+  return FACTORS.map(([k, n]) => `<div class="fac"><span class="muted">${n}</span><div class="bar"><i style="width:${r[k] ?? 0}%"></i></div><span>${r[k] == null ? "–" : Math.round(r[k])}</span></div>`).join("");
+}
+
+function render(d) {
+  const s = d.summary, st = d.status || {};
+  // status
+  let html = "";
+  if (st.ok === false) html += `<div class="banner bad"><b>Last run had a problem</b> — no new trades were decided.<br>${(st.problems || []).slice(0, 4).map(esc).join("<br>")}</div>`;
+  html += `<div class="banner note">Prices to ${esc(st.last_date || "–")} close · updated ${st.run_at ? new Date(st.run_at).toLocaleString("en-GB", {dateStyle: "medium", timeStyle: "short"}) : "–"} · ${st.valid ?? "–"}/${st.universe ?? "–"} shares with good data</div>`;
+  $("status").innerHTML = html;
+
+  // overview
+  $("value").textContent = gbp(s.value);
+  const diff = s.return_pct - s.ftse_return_pct;
+  $("ret").innerHTML = `<span class="${cls(s.return_pct)}">${pct(s.return_pct)}</span> since ${esc(s.start_date || "start")} · FTSE 100 ${pct(s.ftse_return_pct)} · <span class="${cls(diff)}">${diff >= 0 ? "ahead" : "behind"} by ${Math.abs(diff).toFixed(2)} pts</span>`;
+  $("ftse").textContent = gbp(s.ftse_value);
+  $("cash").textContent = gbp(s.cash);
+  $("divs").textContent = gbp(s.dividends);
+  $("costs").textContent = gbp(s.costs);
+  $("since").textContent = s.days + (s.days === 1 ? " day" : " days");
+  if (d.history.length > 1) lineChart("chart", d.history);
+  else $("chart").outerHTML = `<div class="empty">The chart fills in after a couple of trading days.</div>`;
+
+  const sec = Object.entries(d.sectors || {});
+  $("sectors").innerHTML = sec.length ? sec.map(([k, v]) => {
+    const p = v / s.value * 100;
+    return `<div class="item"><div class="row"><span>${esc(k)}</span><span>${gbp(v)} · ${p.toFixed(1)}%</span></div><div class="bar"><i style="width:${Math.min(100, p / (d.rules.max_industry_pct * 100) * 100)}%"></i></div></div>`;
+  }).join("") + `<div class="muted small" style="margin-top:8px">Full bar = the ${Math.round(d.rules.max_industry_pct * 100)}% industry limit.</div>`
+    : `<div class="empty">Nothing held yet.</div>`;
+
+  $("pending").innerHTML = (d.pending || []).length ? d.pending.map(o =>
+    `<div class="item"><div class="row"><span class="name">${o.side === "BUY" ? "Buy" : "Sell"} ${esc(o.symbol.replace(".L", ""))}</span><span>${o.amount_gbp ? gbp(o.amount_gbp) : "all"}</span></div><div class="muted small">${esc(o.reason)}</div></div>`).join("")
+    : `<div class="empty">No orders waiting.</div>`;
+
+  // holdings
+  $("holdings").innerHTML = d.holdings.length ? d.holdings.map(h => `
+    <div class="item"><div class="row"><span class="name">${esc(h.name)}</span><span>${gbp(h.value)}</span></div>
+    <div class="row small"><span class="muted">${esc(h.epic)} · ${h.units} @ ${gbp(h.entry_price)} on ${esc(h.entry_date)}</span><span class="${cls(h.pnl)}">${gbp(h.pnl)} (${pct(h.pnl_pct)})</span></div>
+    <div style="margin-top:5px"><span class="chip">${esc(h.sector)}</span>${h.score != null ? `<span class="chip">score ${Math.round(h.score)}</span>` : ""}${h.wave ? `<span class="chip">${esc(h.wave)}</span>` : ""}</div></div>`).join("")
+    : `<div class="empty">No shares held yet. The first buys happen at the market open after the first run.</div>`;
+
+  // ranking
+  const inds = [...new Set(d.ranking.map(r => r.industry))].sort();
+  $("ind").innerHTML = `<option value="">All industries</option>` + inds.map(i => `<option>${esc(i)}</option>`).join("");
+  const drawRank = () => {
+    const q = $("q").value.toLowerCase(), ind = $("ind").value;
+    const rows = d.ranking.filter(r => (!ind || r.industry === ind) && (!q || (r.name + " " + r.epic).toLowerCase().includes(q)));
+    $("ranking").innerHTML = rows.length ? rows.map(r => `
+      <details class="item"><summary>
+        <div class="row"><span><span class="muted small">#${d.ranking.indexOf(r) + 1}</span> <span class="name">${esc(r.name)}</span>${r.held ? ' <span class="chip">held</span>' : ""}</span><b>${Math.round(r.score)}</b></div>
+        <div class="bar"><i style="width:${r.score}%;${r.score >= d.rules.buy_score ? "" : r.score < d.rules.sell_score ? "background:var(--down)" : "background:var(--muted)"}"></i></div>
+      </summary>
+      <div style="margin-top:10px">${facBars(r)}
+        <div class="muted small" style="margin-top:6px">${esc(r.epic)} · ${gbp(r.price)} · ${esc(r.sector)}${r.wave ? " · Elliott: " + esc(r.wave) + (r.wave_conf != null ? ` (confidence ${Math.round(r.wave_conf * 100)}%)` : "") : ""}${r.rsi != null ? " · RSI " + r.rsi : ""}</div>
+      </div></details>`).join("") : `<div class="empty">No matches.</div>`;
+  };
+  $("q").oninput = drawRank; $("ind").onchange = drawRank; drawRank();
+
+  // trades
+  $("trades").innerHTML = d.trades.length ? d.trades.map(t => `
+    <div class="item"><div class="row"><span><span class="chip">${esc(t.side)}</span><span class="name">${esc(t.name)}</span></span><span>${gbp(t.value_gbp)}</span></div>
+    <div class="muted small">${esc(t.date)} · ${Number(t.units).toFixed(2)} @ ${gbp(t.price)} · costs ${gbp(t.costs_gbp)}</div>
+    <div class="small">${esc(t.reason)}</div></div>`).join("") : `<div class="empty">No trades yet.</div>`;
+
+  // accuracy
+  $("live-check").innerHTML = outcomeHtml(d.outcome, "live");
+  if (d.backtest) {
+    const b = d.backtest, bs = b.summary;
+    $("bt").innerHTML = `
+      <div class="banner note">${b.synthetic ? "<b>Made-up test data</b> — ignore these numbers. " : ""}Same rules replayed over ${esc(bs.start)} to ${esc(bs.end)}. It uses today's FTSE 100 members, which flatters results (companies that dropped out are missing), and leaves value/dividend neutral. Past results don't predict future ones.</div>
+      <div class="card"><div class="grid">
+        <div class="stat"><div class="l">Practice result</div><div class="v ${cls(bs.return_pct)}">${pct(bs.return_pct)}</div></div>
+        <div class="stat"><div class="l">FTSE 100</div><div class="v ${cls(bs.ftse_return_pct)}">${pct(bs.ftse_return_pct)}</div></div>
+        <div class="stat"><div class="l">Worst drop</div><div class="v down">${pct(bs.max_drawdown_pct)}</div></div>
+        <div class="stat"><div class="l">Trades · costs</div><div class="v">${bs.trades} · ${gbp(bs.costs)}</div></div>
+      </div></div>
+      <div class="card"><canvas id="btchart"></canvas></div>
+      ${outcomeHtml(b.outcome, "bt")}`;
+    lineChart("btchart", b.history, "Practice portfolio");
+  } else $("bt").innerHTML = `<div class="empty">No practice run yet.</div>`;
+}
+
+function outcomeHtml(o, key) {
+  if (!o || !o.bands || !o.bands.length || !(o.matured && o.matured["5"] && o.matured["5"].rows)) return `<div class="card empty">No results yet — the first 5-day results appear a week after the first run.</div>`;
+  let h = "";
+  for (const hz of [5, 20]) {
+    const m = o.matured[String(hz)] || {};
+    if (!m.rows) continue;
+    const rows = o.bands.filter(b => b.horizon === hz);
+    h += `<div class="card"><b>${hz} trading days later</b> <span class="muted small">· ${m.days} days of scores</span>
+      <table><tr><th>Score</th><th>Avg</th><th>vs FTSE</th><th>Rose</th><th>n</th></tr>
+      ${rows.map(r => `<tr><td>${r.band}${r.small_sample ? " *" : ""}</td><td class="${cls(r.avg_return_pct)}">${pct(r.avg_return_pct)}</td><td class="${cls(r.vs_ftse_pct)}">${pct(r.vs_ftse_pct)}</td><td>${r.hit_rate_pct ?? "–"}%</td><td>${r.n}</td></tr>`).join("")}
+      </table>
+      <div style="margin-top:12px"><b class="small">Which factors predicted gains?</b></div>
+      ${o.factors.filter(f => f.horizon === hz).map(f => {
+        const v = f.ic, w = v == null ? 0 : Math.min(50, Math.abs(v) * 250);
+        const name = f.factor === "score" ? "Total score" : (FACTORS.find(x => x[0] === f.factor) || [0, f.factor])[1];
+        return `<div class="fac"><span class="muted">${name}</span><div class="bar" style="position:relative"><i style="position:absolute;${v >= 0 ? "left:50%" : "right:50%"};width:${w}%;background:${v >= 0 ? "var(--up)" : "var(--down)"}"></i></div><span>${v == null ? "–" : v.toFixed(2)}</span></div>`;
+      }).join("")}
+      <div class="muted small">Green = higher factor tended to mean better returns. Above 0.05 is useful in practice. * = under 30 samples, not reliable.</div></div>`;
+  }
+  return h;
+}
+
+fetch("data.json?t=" + Date.now()).then(r => r.json()).then(render).catch(e => {
+  $("status").innerHTML = `<div class="banner bad">Couldn't load data yet. The first daily run creates it. (${esc(e.message)})</div>`;
+});
+</script>
+</body>
+</html>

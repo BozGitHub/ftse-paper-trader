@@ -1,0 +1,101 @@
+epic,yahoo,name,sector,industry
+III,III.L,3i,Investment Banking and Brokerage Services,Financials
+ABDN,ABDN.L,Aberdeen Group,Investment Banking and Brokerage Services,Financials
+ADM,ADM.L,Admiral Group,Non-life Insurance,Financials
+AAF,AAF.L,Airtel Africa,Telecommunications Service Providers,Telecommunications
+ALW,ALW.L,Alliance Witan,Closed End Investments,Financials
+AAL,AAL.L,Anglo American,Industrial Metals and Mining,Basic Materials
+ANTO,ANTO.L,Antofagasta,Industrial Metals and Mining,Basic Materials
+ABF,ABF.L,Associated British Foods,Food Producers,Consumer Staples
+AZN,AZN.L,AstraZeneca,Pharmaceuticals and Biotechnology,Health Care
+AUTO,AUTO.L,Autotrader Group,Software and Computer Services,Technology
+AV,AV.L,Aviva,Life Insurance,Financials
+BAB,BAB.L,Babcock International,Aerospace and Defense,Industrials
+BA,BA.L,BAE Systems,Aerospace and Defense,Industrials
+BBY,BBY.L,Balfour Beatty,Construction and Materials,Industrials
+BARC,BARC.L,Barclays,Banks,Financials
+BTRW,BTRW.L,Barratt Redrow,Household Goods and Home Construction,Consumer Discretionary
+BP,BP.L,BP,Non-Renewable Energy,Energy
+BATS,BATS.L,British American Tobacco,Tobacco,Consumer Staples
+BLND,BLND.L,British Land,Real Estate Investment Trusts,Real Estate
+BT.A,BT-A.L,BT Group,Telecommunications Service Providers,Telecommunications
+BNZL,BNZL.L,Bunzl,General Industrials,Industrials
+BRBY,BRBY.L,Burberry Group,Personal Goods,Consumer Discretionary
+CNA,CNA.L,Centrica,"Gas, Water and Multi-utilities",Utilities
+CCEP,CCEP.L,Coca-Cola Europacific Partners,Beverages,Consumer Staples
+CCH,CCH.L,Coca-Cola HBC,Beverages,Consumer Staples
+CPG,CPG.L,Compass Group,Consumer Services,Consumer Discretionary
+CCC,CCC.L,Computacenter,Software and Computer Services,Technology
+CTEC,CTEC.L,Convatec,Medical Equipment and Services,Health Care
+CRDA,CRDA.L,Croda International,Chemicals,Basic Materials
+DCC,DCC.L,DCC,Industrial Support Services,Industrials
+DGE,DGE.L,Diageo,Beverages,Consumer Staples
+DPLM,DPLM.L,Diploma,Industrial Support Services,Industrials
+EZJ,EZJ.L,EasyJet,Travel and Leisure,Consumer Discretionary
+EDV,EDV.L,Endeavour Mining,Precious Metals and Mining,Basic Materials
+EXPN,EXPN.L,Experian,Industrial Support Services,Industrials
+FCIT,FCIT.L,F&C Investment Trust,Closed End Investments,Financials
+FRES,FRES.L,Fresnillo,Precious Metals and Mining,Basic Materials
+GAW,GAW.L,Games Workshop,Leisure Goods,Consumer Discretionary
+GLEN,GLEN.L,Glencore,Industrial Metals and Mining,Basic Materials
+GSK,GSK.L,GSK,Pharmaceuticals and Biotechnology,Health Care
+HLN,HLN.L,Haleon,Pharmaceuticals and Biotechnology,Health Care
+HLMA,HLMA.L,Halma,Electronic and Electrical Equipment,Industrials
+HSX,HSX.L,Hiscox,Non-life Insurance,Financials
+HWDN,HWDN.L,Howdens Joinery,Retailers,Consumer Discretionary
+HSBA,HSBA.L,HSBC,Banks,Financials
+ICG,ICG.L,ICG,Investment Banking and Brokerage Services,Financials
+IGG,IGG.L,IG Group,Investment Banking and Brokerage Services,Financials
+IHG,IHG.L,IHG Hotels and Resorts,Travel and Leisure,Consumer Discretionary
+IMI,IMI.L,IMI,Electronic and Electrical Equipment,Industrials
+IMB,IMB.L,Imperial Brands,Tobacco,Consumer Staples
+INF,INF.L,Informa,Media,Consumer Discretionary
+IAG,IAG.L,International Airlines Group,Travel and Leisure,Consumer Discretionary
+ITRK,ITRK.L,Intertek,Industrial Support Services,Industrials
+INVP,INVP.L,Investec,Banks,Financials
+ITH,ITH.L,Ithaca Energy,Non-Renewable Energy,Energy
+JD,JD.L,JD Sports,Retailers,Consumer Discretionary
+BGEO,BGEO.L,Lion Finance Group,Banks,Financials
+KGF,KGF.L,Kingfisher,Retailers,Consumer Discretionary
+LAND,LAND.L,Land Securities,Real Estate Investment Trusts,Real Estate
+LGEN,LGEN.L,Legal and General,Life Insurance,Financials
+LLOY,LLOY.L,Lloyds Banking Group,Banks,Financials
+LMP,LMP.L,LondonMetric Property,Real Estate Investment Trusts,Real Estate
+LSEG,LSEG.L,London Stock Exchange Group,Finance and Credit Services,Financials
+MNG,MNG.L,M&G,Investment Banking and Brokerage Services,Financials
+MKS,MKS.L,Marks and Spencer,"Personal Care, Drug and Grocery Stores",Consumer Staples
+MRO,MRO.L,Melrose Industries,Aerospace and Defense,Industrials
+MTLN,MTLN.L,Metlen Energy and Metals,"Gas, Water and Multi-utilities",Utilities
+NG,NG.L,National Grid,"Gas, Water and Multi-utilities",Utilities
+NWG,NWG.L,NatWest Group,Banks,Financials
+NXT,NXT.L,Next,Retailers,Consumer Discretionary
+PSON,PSON.L,Pearson,Media,Consumer Discretionary
+PSH,PSH.L,Pershing Square Holdings,Closed End Investments,Financials
+PCT,PCT.L,Polar Capital Technology Trust,Closed End Investments,Financials
+PRU,PRU.L,Prudential,Life Insurance,Financials
+RKT,RKT.L,Reckitt,"Personal Care, Drug and Grocery Stores",Consumer Staples
+REL,REL.L,RELX,Software and Computer Services,Technology
+RTO,RTO.L,Rentokil Initial,Industrial Support Services,Industrials
+RIO,RIO.L,Rio Tinto,Industrial Metals and Mining,Basic Materials
+RR,RR.L,Rolls-Royce Holdings,Aerospace and Defense,Industrials
+SGE,SGE.L,Sage Group,Software and Computer Services,Technology
+SBRY,SBRY.L,Sainsburys,"Personal Care, Drug and Grocery Stores",Consumer Staples
+SMT,SMT.L,Scottish Mortgage Investment Trust,Closed End Investments,Financials
+SGRO,SGRO.L,Segro,Real Estate Investment Trusts,Real Estate
+SVT,SVT.L,Severn Trent,"Gas, Water and Multi-utilities",Utilities
+SHEL,SHEL.L,Shell,Non-Renewable Energy,Energy
+SMIN,SMIN.L,Smiths Group,General Industrials,Industrials
+SN,SN.L,Smith and Nephew,Medical Equipment and Services,Health Care
+SPX,SPX.L,Spirax Group,Industrial Engineering,Industrials
+SSE,SSE.L,SSE,Electricity,Utilities
+STAN,STAN.L,Standard Chartered,Banks,Financials
+SDLF,SDLF.L,Standard Life,Life Insurance,Financials
+STJ,STJ.L,St Jamess Place,Investment Banking and Brokerage Services,Financials
+TSCO,TSCO.L,Tesco,"Personal Care, Drug and Grocery Stores",Consumer Staples
+BBOX,BBOX.L,Tritax Big Box REIT,Real Estate Investment Trusts,Real Estate
+ULVR,ULVR.L,Unilever,"Personal Care, Drug and Grocery Stores",Consumer Staples
+UU,UU.L,United Utilities,"Gas, Water and Multi-utilities",Utilities
+VOD,VOD.L,Vodafone Group,Telecommunications Service Providers,Telecommunications
+WEIR,WEIR.L,Weir,Industrial Engineering,Industrials
+WTB,WTB.L,Whitbread,Travel and Leisure,Consumer Discretionary
+WPP,WPP.L,WPP,Media,Consumer Discretionary
