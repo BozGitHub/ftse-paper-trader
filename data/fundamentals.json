@@ -1,0 +1,403 @@
+{
+ "AAF.L": {
+  "div_yield": 1.93,
+  "pe": 18.85333
+ },
+ "AAL.L": {
+  "div_yield": 0.83,
+  "pe": null
+ },
+ "ABDN.L": {
+  "div_yield": 6.43,
+  "pe": 10.495238
+ },
+ "ABF.L": {
+  "div_yield": 3.34,
+  "pe": 14.268938
+ },
+ "ADM.L": {
+  "div_yield": 3.59,
+  "pe": 18.073395
+ },
+ "ALW.L": {
+  "div_yield": null,
+  "pe": 18.676376
+ },
+ "ANTO.L": {
+  "div_yield": 2.02,
+  "pe": 22.408
+ },
+ "AUTO.L": {
+  "div_yield": 2.03,
+  "pe": 16.348572
+ },
+ "AV.L": {
+  "div_yield": 5.53,
+  "pe": 42.258823
+ },
+ "AZN.L": {
+  "div_yield": 1.66,
+  "pe": 26.428843
+ },
+ "BA.L": {
+  "div_yield": 1.77,
+  "pe": 30.514288
+ },
+ "BAB.L": {
+  "div_yield": 0.64,
+  "pe": 30.6375
+ },
+ "BARC.L": {
+  "div_yield": 2.86,
+  "pe": 7.718
+ },
+ "BATS.L": {
+  "div_yield": 5.44,
+  "pe": 15.678322
+ },
+ "BBOX.L": {
+  "div_yield": null,
+  "pe": 14.0
+ },
+ "BBY.L": {
+  "div_yield": 1.52,
+  "pe": 18.173077
+ },
+ "BGEO.L": {
+  "div_yield": 3.06,
+  "pe": 7.807521
+ },
+ "BLND.L": {
+  "div_yield": 5.53,
+  "pe": 8.568
+ },
+ "BNZL.L": {
+  "div_yield": 2.53,
+  "pe": 19.157896
+ },
+ "BP.L": {
+  "div_yield": 4.71,
+  "pe": 21.176
+ },
+ "BRBY.L": {
+  "div_yield": 0.0,
+  "pe": 70.96667
+ },
+ "BT-A.L": {
+  "div_yield": 3.78,
+  "pe": 16.815386
+ },
+ "BTRW.L": {
+  "div_yield": 2.08,
+  "pe": 16.647058
+ },
+ "CCC.L": {
+  "div_yield": 1.79,
+  "pe": 23.412369
+ },
+ "CCEP.L": {
+  "div_yield": 2.05,
+  "pe": 23.573263
+ },
+ "CCH.L": {
+  "div_yield": 2.26,
+  "pe": 19.409283
+ },
+ "CNA.L": {
+  "div_yield": 3.55,
+  "pe": 10.636666
+ },
+ "CPG.L": {
+  "div_yield": 1.87,
+  "pe": 27.560606
+ },
+ "CRDA.L": {
+  "div_yield": 2.77,
+  "pe": 70.82456
+ },
+ "CTEC.L": {
+  "div_yield": 1.92,
+  "pe": 58.24
+ },
+ "DCC.L": {
+  "div_yield": 3.35,
+  "pe": 18.174156
+ },
+ "DGE.L": {
+  "div_yield": 2.29,
+  "pe": 33.922413
+ },
+ "DPLM.L": {
+  "div_yield": 0.88,
+  "pe": 37.6178
+ },
+ "EDV.L": {
+  "div_yield": 3.93,
+  "pe": 13.059701
+ },
+ "EXPN.L": {
+  "div_yield": 1.63,
+  "pe": 24.59375
+ },
+ "EZJ.L": {
+  "div_yield": 1.89,
+  "pe": 232.53334
+ },
+ "FCIT.L": {
+  "div_yield": null,
+  "pe": 4.271053
+ },
+ "FRES.L": {
+  "div_yield": 4.68,
+  "pe": 9.822512
+ },
+ "GAW.L": {
+  "div_yield": 2.81,
+  "pe": 26.140036
+ },
+ "GLEN.L": {
+  "div_yield": 2.65,
+  "pe": 13.358824
+ },
+ "GSK.L": {
+  "div_yield": 3.45,
+  "pe": 17.915888
+ },
+ "HLMA.L": {
+  "div_yield": 0.7,
+  "pe": 32.97196
+ },
+ "HLN.L": {
+  "div_yield": 2.0,
+  "pe": 20.394444
+ },
+ "HSBA.L": {
+  "div_yield": 2.53,
+  "pe": 10.352631
+ },
+ "HSX.L": {
+  "div_yield": 1.97,
+  "pe": 14.014185
+ },
+ "HWDN.L": {
+  "div_yield": 2.77,
+  "pe": 16.20408
+ },
+ "IAG.L": {
+  "div_yield": 1.86,
+  "pe": 8.251786
+ },
+ "ICG.L": {
+  "div_yield": 5.12,
+  "pe": 11.866198
+ },
+ "IGG.L": {
+  "div_yield": 4.47,
+  "pe": 8.942308
+ },
+ "IHG.L": {
+  "div_yield": 1.04,
+  "pe": 37.86177
+ },
+ "III.L": {
+  "div_yield": 3.44,
+  "pe": 7.0389977
+ },
+ "IMB.L": {
+  "div_yield": 4.55,
+  "pe": 15.136929
+ },
+ "IMI.L": {
+  "div_yield": 1.2,
+  "pe": 20.942028
+ },
+ "INF.L": {
+  "div_yield": 2.49,
+  "pe": 52.08235
+ },
+ "INVP.L": {
+  "div_yield": 7.2,
+  "pe": 6.9294877
+ },
+ "ITH.L": {
+  "div_yield": 9.01,
+  "pe": 18.733335
+ },
+ "ITRK.L": {
+  "div_yield": 1.83,
+  "pe": 28.756098
+ },
+ "JD.L": {
+  "div_yield": 1.56,
+  "pe": 7.1818185
+ },
+ "KGF.L": {
+  "div_yield": 3.38,
+  "pe": 20.266665
+ },
+ "LAND.L": {
+  "div_yield": 8.55,
+  "pe": 10.787878
+ },
+ "LGEN.L": {
+  "div_yield": 7.5,
+  "pe": 26.154547
+ },
+ "LLOY.L": {
+  "div_yield": 4.37,
+  "pe": 8.931999
+ },
+ "LMP.L": {
+  "div_yield": 6.68,
+  "pe": 14.553846
+ },
+ "LSEG.L": {
+  "div_yield": 1.51,
+  "pe": 37.733814
+ },
+ "MKS.L": {
+  "div_yield": 1.04,
+  "pe": 17.144001
+ },
+ "MNG.L": {
+  "div_yield": 6.67,
+  "pe": null
+ },
+ "MRO.L": {
+  "div_yield": 1.1,
+  "pe": 52.892307
+ },
+ "MTLN.L": {
+  "div_yield": 2.48,
+  "pe": 15.377433
+ },
+ "NG.L": {
+  "div_yield": 3.91,
+  "pe": 15.59375
+ },
+ "NWG.L": {
+  "div_yield": 6.01,
+  "pe": 7.643243
+ },
+ "NXT.L": {
+  "div_yield": 1.79,
+  "pe": 19.122475
+ },
+ "PCT.L": {
+  "div_yield": null,
+  "pe": 1.648485
+ },
+ "PRU.L": {
+  "div_yield": 2.25,
+  "pe": 8.498113
+ },
+ "PSH.L": {
+  "div_yield": 1.4,
+  "pe": null
+ },
+ "PSON.L": {
+  "div_yield": 1.98,
+  "pe": 26.42
+ },
+ "REL.L": {
+  "div_yield": 2.12,
+  "pe": 25.720001
+ },
+ "RIO.L": {
+  "div_yield": 5.69,
+  "pe": 10.634545
+ },
+ "RKT.L": {
+  "div_yield": 3.9,
+  "pe": 12.454954
+ },
+ "RR.L": {
+  "div_yield": 0.84,
+  "pe": 39.149998
+ },
+ "RTO.L": {
+  "div_yield": 2.47,
+  "pe": 41.766663
+ },
+ "SBRY.L": {
+  "div_yield": 4.24,
+  "pe": 16.694738
+ },
+ "SDLF.L": {
+  "div_yield": 6.67,
+  "pe": null
+ },
+ "SGE.L": {
+  "div_yield": 1.97,
+  "pe": 26.744186
+ },
+ "SGRO.L": {
+  "div_yield": 3.41,
+  "pe": 42.954544
+ },
+ "SHEL.L": {
+  "div_yield": 3.35,
+  "pe": 8.160465
+ },
+ "SMIN.L": {
+  "div_yield": 1.75,
+  "pe": 55.959183
+ },
+ "SMT.L": {
+  "div_yield": null,
+  "pe": 3.4603176
+ },
+ "SN.L": {
+  "div_yield": 2.38,
+  "pe": 22.590908
+ },
+ "SPX.L": {
+  "div_yield": 2.26,
+  "pe": 28.246267
+ },
+ "SSE.L": {
+  "div_yield": 2.62,
+  "pe": 22.808695
+ },
+ "STAN.L": {
+  "div_yield": 2.73,
+  "pe": 10.508571
+ },
+ "STJ.L": {
+  "div_yield": 1.68,
+  "pe": 9.696261
+ },
+ "SVT.L": {
+  "div_yield": 3.9,
+  "pe": 26.601627
+ },
+ "TSCO.L": {
+  "div_yield": 2.71,
+  "pe": 18.18
+ },
+ "ULVR.L": {
+  "div_yield": 3.07,
+  "pe": 13.796748
+ },
+ "UU.L": {
+  "div_yield": 3.42,
+  "pe": 15.057144
+ },
+ "VOD.L": {
+  "div_yield": 3.42,
+  "pe": null
+ },
+ "WEIR.L": {
+  "div_yield": 1.8,
+  "pe": 22.91089
+ },
+ "WPP.L": {
+  "div_yield": 3.71,
+  "pe": null
+ },
+ "WTB.L": {
+  "div_yield": 3.46,
+  "pe": 75.61111
+ },
+ "_updated": "2026-12-15T20:49:46.319888+00:00"
+}
