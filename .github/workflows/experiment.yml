@@ -7,10 +7,10 @@ on:
         description: "Trading days to test (500 = about 2 years)"
         default: "500"
       set:
-        description: "Which comparison: holding, weightings, movers or tune"
+        description: "Which comparison: holding, weightings, movers, size or tune"
         default: "holding"
       index:
-        description: "Which index: 100 or 250"
+        description: "Which index: 100, 250 or 350"
         default: "100"
       spread:
         description: "Spread cost override (blank = use config)"
@@ -36,8 +36,8 @@ jobs:
       - run: pip install -r requirements.txt
       - if: ${{ inputs.set == 'tune' }}
         run: python -m trader.tune --days ${{ inputs.days }}
-      - if: ${{ inputs.index == '250' }}
-        run: python -m trader.universe --index 250
+      - if: ${{ inputs.index != '100' }}
+        run: python -m trader.universe --index ${{ inputs.index }}
       - if: ${{ inputs.set != 'tune' }}
         run: python -m trader.experiment --days ${{ inputs.days }} --set ${{ inputs.set }} --index ${{ inputs.index }} ${{ inputs.spread && format('--spread {0}', inputs.spread) || '' }}
       - name: Save results

@@ -52,7 +52,22 @@ MOVERS = {
     "Top 20-day risers, 5-day review": {"weights": {"mv20": 1}, "cfg": {"hold_days": 5}},
 }
 
-SETS = {"weightings": WEIGHTINGS, "holding": HOLDING, "movers": MOVERS}
+# How many shares to hold, and does the pot size matter? (spread over the FTSE 350)
+_R20 = {"mv20": 1}
+_BLEND = {"mv5": 1, "mv10": 1, "mv20": 1}
+SIZE = {
+    "Current score, 5 shares": {"weights": WEIGHTINGS["Current mix"]["weights"]},
+    "20-day risers, 5 shares": {"weights": _R20},
+    "20-day risers, 10 shares": {"weights": _R20, "cfg": {"top_n": 10, "keep_rank": 25, "max_per_sector": 3}},
+    "20-day risers, 15 shares": {"weights": _R20, "cfg": {"top_n": 15, "keep_rank": 35, "max_per_sector": 3}},
+    "Blend risers, 5 shares": {"weights": _BLEND},
+    "Blend risers, 10 shares": {"weights": _BLEND, "cfg": {"top_n": 10, "keep_rank": 25, "max_per_sector": 3}},
+    "Blend risers, 15 shares": {"weights": _BLEND, "cfg": {"top_n": 15, "keep_rank": 35, "max_per_sector": 3}},
+    "20-day risers, 15 shares, £20k pot": {"weights": _R20, "cfg": {"top_n": 15, "keep_rank": 35, "max_per_sector": 3, "starting_cash_gbp": 20000}},
+    "Blend risers, 15 shares, £20k pot": {"weights": _BLEND, "cfg": {"top_n": 15, "keep_rank": 35, "max_per_sector": 3, "starting_cash_gbp": 20000}},
+}
+
+SETS = {"weightings": WEIGHTINGS, "holding": HOLDING, "movers": MOVERS, "size": SIZE}
 
 
 def combine(f: pd.DataFrame, spec: dict) -> pd.DataFrame:
@@ -118,8 +133,8 @@ def run(p: Paths, synthetic: bool, days: int, which: str = "holding", index: str
             seg = h.loc[a:b]
             before = h.loc[:a].iloc[:-1]
             start = before.iloc[-1] if len(before) else pd.Series(
-                {"value": cfg["starting_cash_gbp"], "avg_share_value": cfg["starting_cash_gbp"],
-                 "ftse_value": cfg["starting_cash_gbp"]})
+                {"value": vcfg["starting_cash_gbp"], "avg_share_value": vcfg["starting_cash_gbp"],
+                 "ftse_value": vcfg["starting_cash_gbp"]})
             sub = scored[(scored["date"] >= a) & (scored["date"] <= b)].dropna(subset=["fwd_20"])
             top = sub[sub["rank"] <= vcfg["top_n"]]
             pct = lambda col: round((seg[col].iloc[-1] / start[col] - 1) * 100, 2)  # noqa: E731
@@ -132,9 +147,10 @@ def run(p: Paths, synthetic: bool, days: int, which: str = "holding", index: str
         summ = analysis.summarise(scored)
         results[name] = {
             "spec": spec,
-            "return_pct": round((h["value"].iloc[-1] / cfg["starting_cash_gbp"] - 1) * 100, 2),
-            "avg_share_pct": round((h["avg_share_value"].iloc[-1] / cfg["starting_cash_gbp"] - 1) * 100, 2),
-            "ftse_pct": round((h["ftse_value"].iloc[-1] / cfg["starting_cash_gbp"] - 1) * 100, 2),
+            "return_pct": round((h["value"].iloc[-1] / vcfg["starting_cash_gbp"] - 1) * 100, 2),
+            "avg_share_pct": round((h["avg_share_value"].iloc[-1] / vcfg["starting_cash_gbp"] - 1) * 100, 2),
+            "ftse_pct": round((h["ftse_value"].iloc[-1] / vcfg["starting_cash_gbp"] - 1) * 100, 2),
+            "costs_pct_of_pot": round(state["costs_paid"] / vcfg["starting_cash_gbp"] * 100, 1),
             "max_drawdown_pct": round(float((h["value"] / h["value"].cummax() - 1).min() * 100), 2),
             "trades": len(trades), "costs": round(state["costs_paid"], 2),
             "picks": len(fin), "avg_finish": round(float(np.mean(fin)), 1) if fin else None,
