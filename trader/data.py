@@ -90,13 +90,13 @@ def _load_currencies(symbols: list[str], cache_path: Path, warnings: list) -> di
     return cache
 
 
-def download(symbols: list[str], data_dir: Path, period: str = "2y") -> MarketData:
+def download(symbols: list[str], data_dir: Path, period: str = "2y", index_symbol: str = INDEX_SYMBOL) -> MarketData:
     import yfinance as yf
 
     warnings: list[str] = []
     currency = _load_currencies(symbols, data_dir / "currencies.json", warnings)
     raw = yf.download(
-        symbols + [INDEX_SYMBOL, FX_GBPUSD, FX_EURGBP], period=period, interval="1d",
+        symbols + list({index_symbol, INDEX_SYMBOL}) + [FX_GBPUSD, FX_EURGBP], period=period, interval="1d",
         auto_adjust=False, actions=True, group_by="column", threads=True, progress=False,
     )
     if raw is None or raw.empty:
@@ -110,7 +110,10 @@ def download(symbols: list[str], data_dir: Path, period: str = "2y") -> MarketDa
 
     close_all = field_("Close")
     fx = close_all[[c for c in (FX_GBPUSD, FX_EURGBP) if c in close_all]].ffill()
-    index = close_all[INDEX_SYMBOL] if INDEX_SYMBOL in close_all else pd.Series(dtype=float)
+    index = close_all[index_symbol] if index_symbol in close_all else pd.Series(dtype=float)
+    if index.dropna().empty and INDEX_SYMBOL in close_all:
+        warnings.append(f"No data for {index_symbol}; using the FTSE 100 index instead.")
+        index = close_all[INDEX_SYMBOL]
     stock_cols = [s for s in symbols if s in close_all.columns]
     missing = sorted(set(symbols) - set(stock_cols))
     if missing:

@@ -41,7 +41,18 @@ HOLDING = {
     "No steadiness: 10 shares, 40-day": {"weights": _NO_STEADY, "cfg": {"top_n": 10, "keep_rank": 25, "hold_days": 40}},
 }
 
-SETS = {"weightings": WEIGHTINGS, "holding": HOLDING}
+# Buy the biggest recent risers. mvN = rank (0-100) of the rise over the last N days.
+MOVERS = {
+    "Current mix (for comparison)": {"weights": WEIGHTINGS["Current mix"]["weights"]},
+    "Top 5-day risers": {"weights": {"mv5": 1}},
+    "Top 10-day risers": {"weights": {"mv10": 1}},
+    "Top 20-day risers": {"weights": {"mv20": 1}},
+    "Blend of 5/10/20-day risers": {"weights": {"mv5": 1, "mv10": 1, "mv20": 1}},
+    "Top 5-day risers, 5-day review": {"weights": {"mv5": 1}, "cfg": {"hold_days": 5}},
+    "Top 20-day risers, 5-day review": {"weights": {"mv20": 1}, "cfg": {"hold_days": 5}},
+}
+
+SETS = {"weightings": WEIGHTINGS, "holding": HOLDING, "movers": MOVERS}
 
 
 def combine(f: pd.DataFrame, spec: dict) -> pd.DataFrame:
@@ -55,12 +66,17 @@ def combine(f: pd.DataFrame, spec: dict) -> pd.DataFrame:
     return out.sort_values("score", ascending=False)
 
 
-def run(p: Paths, synthetic: bool, days: int, which: str = "holding") -> dict:
+def run(p: Paths, synthetic: bool, days: int, which: str = "holding", index: str = "100",
+        spread: float | None = None) -> dict:
     variants = SETS[which]
     cfg = json.loads(p.config.read_text())
-    uni = universe.load(p.universe)
+    if spread is not None:
+        cfg["spread_pct"] = spread
+    _, _, index_symbol, fname = universe.INDEXES[index]
+    uni = universe.load(p.data / fname)
     umap = {r["yahoo"]: r for r in uni}
-    md = data.synthetic(list(umap), days=days + 300) if synthetic else data.download(list(umap), p.data, period="4y")
+    md = (data.synthetic(list(umap), days=days + 300) if synthetic
+          else data.download(list(umap), p.data, period="4y", index_symbol=index_symbol))
     ind = factors.indicators(md)
     dates = md.dates[-days:]
 
@@ -69,6 +85,14 @@ def run(p: Paths, synthetic: bool, days: int, which: str = "holding") -> dict:
         q = data.quality_check(md, d, list(umap), cfg["min_valid_tickers_pct"])
         if q["ok"]:
             daily[d] = factors.score_day(md, ind, d, q["valid"], {}, cfg["weights"], use_fundamentals=False)
+
+    # recent-rise ranks for the "movers" tests (only uses prices up to each day)
+    adj = ind["adj"]
+    past = {k: adj.shift(k) for k in (5, 10, 20)}
+    for d, f in daily.items():
+        for k, sh in past.items():
+            rise = (adj.loc[d] / sh.loc[d] - 1).reindex(f.index)
+            f[f"mv{k}"] = (rise.rank(pct=True) * 100).fillna(50)
 
     halves = [(dates[0], dates[len(dates) // 2 - 1]), (dates[len(dates) // 2], dates[-1])]
     results = {}
@@ -128,8 +152,9 @@ def run(p: Paths, synthetic: bool, days: int, which: str = "holding") -> dict:
         "synthetic": synthetic, "from": dates[0].strftime("%Y-%m-%d"), "to": dates[-1].strftime("%Y-%m-%d"),
         "dates": [d.strftime("%Y-%m-%d") for d in dates], "variants": results, "factor_ic": fac,
     }
-    out["set"] = which
-    (p.data / f"experiments_{which}.json").write_text(json.dumps(_clean(out), allow_nan=False, default=str))
+    out["set"], out["index"], out["members"], out["spread_pct"] = which, index, len(umap), cfg["spread_pct"]
+    suffix = "" if index == "100" else f"_{index}"
+    (p.data / f"experiments_{which}{suffix}.json").write_text(json.dumps(_clean(out), allow_nan=False, default=str))
     return out
 
 
@@ -138,9 +163,11 @@ def main(argv=None):
     ap.add_argument("--synthetic", action="store_true")
     ap.add_argument("--days", type=int, default=500)
     ap.add_argument("--set", default="holding", choices=list(SETS))
+    ap.add_argument("--index", default="100", choices=list(universe.INDEXES))
+    ap.add_argument("--spread", type=float, default=None, help="override the spread cost, e.g. 0.003")
     ap.add_argument("--root", default=str(ROOT))
     a = ap.parse_args(argv)
-    run(Paths(Path(a.root)), a.synthetic, a.days, a.set)
+    run(Paths(Path(a.root)), a.synthetic, a.days, a.set, a.index, a.spread)
 
 
 if __name__ == "__main__":

@@ -51,6 +51,12 @@ INDUSTRY_OF_SECTOR = {
 
 FIELDS = ["epic", "yahoo", "name", "sector", "industry"]
 
+INDEXES = {
+    # name: (Wikipedia page, sensible member count range, Yahoo index symbol, file)
+    "100": ("https://en.wikipedia.org/wiki/FTSE_100_Index", (95, 105), "^FTSE", "universe.csv"),
+    "250": ("https://en.wikipedia.org/wiki/FTSE_250_Index", (235, 265), "^FTMC", "universe_250.csv"),
+}
+
 
 def normalise_sector(raw: str) -> str:
     s = (raw or "").strip()
@@ -76,9 +82,10 @@ def save(path: Path, rows: list[dict]) -> None:
             w.writerow({k: r[k] for k in FIELDS})
 
 
-def refresh_from_wikipedia(path: Path) -> tuple[list[dict], str]:
+def refresh_from_wikipedia(path: Path, index: str = "100") -> tuple[list[dict], str]:
     """Try to update the list. Keeps the stored list if anything looks wrong."""
-    current = load(path)
+    url, (lo, hi), _, _ = INDEXES[index]
+    current = load(path) if path.exists() else []
     try:
         import io
 
@@ -86,20 +93,20 @@ def refresh_from_wikipedia(path: Path) -> tuple[list[dict], str]:
         import requests
 
         html = requests.get(
-            "https://en.wikipedia.org/wiki/FTSE_100_Index",
+            url,
             headers={"User-Agent": "ftse-paper-trader (educational project)"},
             timeout=30,
         ).text
         tables = pd.read_html(io.StringIO(html))
         table = next(
             t for t in tables
-            if {"Company", "Ticker"}.issubset({str(c) for c in t.columns}) and len(t) >= 90
+            if {"Company", "Ticker"}.issubset({str(c) for c in t.columns}) and len(t) >= lo
         )
         sector_col = next((c for c in table.columns if "Sector" in str(c) or "Industry" in str(c)), None)
     except Exception as exc:  # network, layout change, etc.
         return current, f"Constituent refresh skipped ({exc.__class__.__name__}); using stored list."
 
-    if not 95 <= len(table) <= 105:
+    if not lo <= len(table) <= hi:
         return current, f"Constituent refresh rejected: {len(table)} rows looked wrong; using stored list."
 
     known = {r["epic"]: r for r in current}
@@ -121,3 +128,18 @@ def refresh_from_wikipedia(path: Path) -> tuple[list[dict], str]:
         save(path, rows)
         return rows, f"Constituents updated. Joined: {', '.join(added) or 'none'}. Left: {', '.join(removed) or 'none'}."
     return current, "Constituents unchanged."
+
+
+if __name__ == "__main__":
+    import argparse
+
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--index", default="100", choices=list(INDEXES))
+    a = ap.parse_args()
+    root = Path(__file__).resolve().parent.parent / "data"
+    rows, msg = refresh_from_wikipedia(root / INDEXES[a.index][3], a.index)
+    print(msg, len(rows), "members")
+    unclassified = [r["epic"] for r in rows if r["industry"] == "Unclassified"]
+    print("Unclassified:", unclassified)
+    if not rows:
+        raise SystemExit(1)
