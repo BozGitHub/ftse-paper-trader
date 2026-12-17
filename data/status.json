@@ -1,12 +1,13 @@
 {
- "ok": false,
- "run_at": "2026-12-17T17:52:15+00:00",
- "last_date": "2026-12-16",
+ "ok": true,
+ "run_at": "2026-12-17T17:53:44+00:00",
+ "last_date": "2026-12-17",
  "universe": 100,
- "valid": 100,
- "problems": [
-  "Run failed: ParserError: Error tokenizing data. C error: Expected 10 fields in line 302, saw 13\n"
- ],
+ "valid": null,
+ "problems": [],
  "warnings": [],
- "messages": []
+ "messages": [
+  "Constituents unchanged.",
+  "No new trading day since the last run (weekend or holiday)."
+ ]
 }

@@ -1,12 +1,13 @@
 {
  "ok": true,
- "run_at": "2026-12-17T17:52:27+00:00",
+ "run_at": "2026-12-17T17:54:04+00:00",
  "last_date": "2026-12-17",
  "universe": 267,
- "valid": 267,
+ "valid": null,
  "problems": [],
  "warnings": [],
  "messages": [
-  "Constituents unchanged. Constituents unchanged. FTSE 350 without 83 funds: 267 companies."
+  "Constituents unchanged. Constituents unchanged. FTSE 350 without 83 funds: 267 companies.",
+  "No new trading day since the last run (weekend or holiday)."
  ]
 }
