@@ -21,21 +21,61 @@ ROOT = Path(__file__).resolve().parent.parent
 log = logging.getLogger("trader")
 
 
+INDEX_NAMES = {"100": "FTSE 100", "250": "FTSE 250", "350": "FTSE 350"}
+
+
 class Paths:
-    def __init__(self, root: Path):
+    """Where things are kept. Portfolio "a" keeps the original locations
+    (data/, docs/data.json); any other portfolio gets data/<id>/ and docs/data_<id>.json."""
+
+    def __init__(self, root: Path, pid: str = "a", index: str = "100"):
         self.root = root
-        self.data = root / "data"
+        self.data = root / "data"            # shared: universe lists, currencies, fundamentals
         self.docs = root / "docs"
         self.config = root / "config.json"
-        self.universe = self.data / "universe.csv"
-        self.state = self.data / "state.json"
-        self.trades = self.data / "trades.csv"
-        self.history = self.data / "history.csv"
-        self.scores = self.data / "scores.csv"
-        self.status = self.data / "status.json"
+        self.universe = self.data / universe.INDEXES[index][3]
+        self.pdir = self.data if pid == "a" else self.data / pid
+        self.state = self.pdir / "state.json"
+        self.trades = self.pdir / "trades.csv"
+        self.history = self.pdir / "history.csv"
+        self.scores = self.pdir / "scores.csv"
+        self.status = self.pdir / "status.json"
         self.fundamentals = self.data / "fundamentals.json"
-        self.backtest = self.data / "backtest.json"
-        self.dashboard = self.docs / "data.json"
+        self.backtest = self.pdir / "backtest.json"
+        self.dashboard = self.docs / ("data.json" if pid == "a" else f"data_{pid}.json")
+
+
+def portfolio_settings(base: dict, port: dict) -> dict:
+    """The shared rules in config.json, with this portfolio's own changes on top."""
+    cfg = {k: v for k, v in base.items() if k != "portfolios"}
+    cfg.update({k: v for k, v in port.items() if k not in ("id", "name", "index")})
+    cfg["portfolio"] = {"id": port["id"], "name": port["name"], "index": port.get("index", "100"),
+                        "index_name": INDEX_NAMES[port.get("index", "100")]}
+    return cfg
+
+
+def portfolios(base: dict) -> list[dict]:
+    return base.get("portfolios") or [{"id": "a", "name": "FTSE 100 · top 5 by score", "index": "100"}]
+
+
+def _load_universe(p: Paths, index: str, refresh: bool) -> tuple[list[dict], str]:
+    if not refresh:
+        return universe.load(p.universe), ""
+    if index == "350":
+        return universe.build_350(p.data)
+    return universe.refresh_from_wikipedia(p.universe, index)
+
+
+def _drop_unfinished_day(md: data.MarketData) -> tuple[data.MarketData, str | None]:
+    """If run before the London close, today's prices are still moving: ignore them."""
+    from zoneinfo import ZoneInfo
+
+    now = datetime.now(ZoneInfo("Europe/London"))
+    last = md.dates[-1] if len(md.dates) else None
+    if last is not None and last.date() == now.date() and (now.hour, now.minute) < (16, 45):
+        prev = md.dates[-2]
+        return md.upto(prev), "Run before today's close: today's prices ignored."
+    return md, None
 
 
 def _append_csv(path: Path, rows: list[dict]) -> None:
@@ -76,29 +116,36 @@ def score_rows(d, scores: pd.DataFrame, md) -> list[dict]:
     for sym, r in scores.iterrows():
         rows.append({"date": d.strftime("%Y-%m-%d"), "symbol": sym, "score": r["score"],
                      **{f: r[f] for f in factors.FACTORS},
+                     **{f"rise{k}": r.get(f"rise{k}") for k in (5, 10, 20)},
                      "close": round(float(md.close.at[d, sym]), 4)})
     return rows
 
 
 # ------------------------------------------------------------------ daily ---
 
-def run_live(p: Paths, synthetic: bool = False) -> int:
-    cfg = json.loads(p.config.read_text())
+def run_live(p: Paths, synthetic: bool = False, cfg: dict | None = None) -> int:
+    cfg = cfg or portfolio_settings(json.loads(p.config.read_text()), portfolios(json.loads(p.config.read_text()))[0])
+    index = cfg["portfolio"]["index"]
+    p.pdir.mkdir(parents=True, exist_ok=True)
     msgs = []
-    if synthetic:
-        uni = universe.load(p.universe)
-    else:
-        uni, msg = universe.refresh_from_wikipedia(p.universe)
+    uni, msg = _load_universe(p, index, refresh=not synthetic)
+    if msg:
         msgs.append(msg)
     umap = {r["yahoo"]: r for r in uni}
     state = json.loads(p.state.read_text()) if p.state.exists() else portfolio.new_state(cfg)
     symbols = sorted(set(umap) | set(state["positions"]) | {o["symbol"] for o in state["pending"]})
 
     try:
-        md = data.synthetic(symbols) if synthetic else data.download(symbols, p.data)
+        md = data.synthetic(symbols) if synthetic else data.download(
+            symbols, p.data, index_symbol=universe.INDEXES[index][2])
     except Exception as exc:
         return _write_failure(p, f"Could not download prices: {exc}", msgs)
-    fundamentals = {} if synthetic else load_fundamentals(p, list(umap), refresh=True)
+    if not synthetic:
+        md, note = _drop_unfinished_day(md)
+        if note:
+            msgs.append(note)
+    use_f = cfg.get("use_fundamentals", True) and not synthetic
+    fundamentals = load_fundamentals(p, list(umap), refresh=True) if use_f else {}
     ind = factors.indicators(md)
 
     last = pd.Timestamp(state["last_date"]) if state["last_date"] else None
@@ -114,7 +161,8 @@ def run_live(p: Paths, synthetic: bool = False) -> int:
         latest_quality = q
         scores = None
         if q["ok"]:
-            scores = factors.score_day(md, ind, d, q["valid"], fundamentals, cfg["weights"])
+            scores = factors.score_day(md, ind, d, q["valid"], fundamentals, cfg["weights"],
+                                       use_fundamentals=use_f)
             _append_csv(p.scores, score_rows(d, scores, md))
         else:
             msgs.append(f"{d.date()}: data failed checks, no new trades decided.")
@@ -164,13 +212,16 @@ def _write_failure(p: Paths, why: str, msgs: list) -> int:
 
 # --------------------------------------------------------------- backtest ---
 
-def run_backtest(p: Paths, synthetic: bool = False, days: int | None = None) -> dict:
+def run_backtest(p: Paths, synthetic: bool = False, days: int | None = None, cfg: dict | None = None) -> dict:
     """Replay the past year with the same rules. Value/dividend data is only
     available for today, so it is left neutral here to avoid peeking ahead."""
-    cfg = json.loads(p.config.read_text())
-    uni = universe.load(p.universe)
+    cfg = cfg or portfolio_settings(json.loads(p.config.read_text()), portfolios(json.loads(p.config.read_text()))[0])
+    index = cfg["portfolio"]["index"]
+    p.pdir.mkdir(parents=True, exist_ok=True)
+    uni, _ = _load_universe(p, index, refresh=not synthetic and not p.universe.exists())
     umap = {r["yahoo"]: r for r in uni}
-    md = data.synthetic(list(umap)) if synthetic else data.download(list(umap), p.data)
+    md = data.synthetic(list(umap)) if synthetic else data.download(
+        list(umap), p.data, index_symbol=universe.INDEXES[index][2])
     ind = factors.indicators(md)
     n = days or cfg["backtest_days"]
     state = portfolio.new_state(cfg)
@@ -244,7 +295,7 @@ def build_dashboard(p, cfg, state, md, umap, latest, outcome, status):
                     "held": sym in state["positions"]}
             for f in factors.FACTORS:
                 item[f] = float(r[f])
-            for k in ("wave", "wave_conf", "rsi"):
+            for k in ("wave", "wave_conf", "rsi", "rise5", "rise10", "rise20"):
                 if k in r and pd.notna(r[k]):
                     item[k] = r[k] if isinstance(r[k], str) else float(r[k])
             ranking.append(item)
@@ -253,6 +304,7 @@ def build_dashboard(p, cfg, state, md, umap, latest, outcome, status):
     ftse_val = float(hist["ftse_value"].iloc[-1]) if len(hist) else start
     avg_val = state.get("avg_share_value") or start
     dash = {
+        "portfolio": cfg.get("portfolio", {"id": "a", "name": "FTSE 100 · top 5 by score", "index_name": "FTSE 100"}),
         "generated": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "status": status,
         "summary": {
@@ -306,18 +358,37 @@ def _clean(o):
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--backtest", action="store_true")
+    ap.add_argument("--backtest", action="store_true", help="redo every portfolio's practice year")
+    ap.add_argument("--backtest-missing", action="store_true", help="practice year only where there isn't one")
+    ap.add_argument("--only", help="run just this portfolio id")
     ap.add_argument("--synthetic", action="store_true", help="made-up data, for testing only")
     ap.add_argument("--root", default=str(ROOT))
     a = ap.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(message)s")
-    p = Paths(Path(a.root))
-    if a.backtest:
-        r = run_backtest(p, synthetic=a.synthetic)
-        print(json.dumps(r["summary"], indent=1))
-        return 0
-    code = run_live(p, synthetic=a.synthetic)
-    print(json.dumps(json.loads(p.status.read_text()), indent=1))
+    root = Path(a.root)
+    base = json.loads((root / "config.json").read_text())
+    ports = [x for x in portfolios(base) if not a.only or x["id"] == a.only]
+    code, rc = 0, 0
+    listing = []
+    for port in ports:
+        cfg = portfolio_settings(base, port)
+        p = Paths(root, port["id"], port.get("index", "100"))
+        listing.append({"id": port["id"], "name": port["name"], "file": p.dashboard.name})
+        try:
+            if a.backtest or a.backtest_missing:
+                if a.backtest or not p.backtest.exists():
+                    res = run_backtest(p, synthetic=a.synthetic, cfg=cfg)
+                    print(port["id"], "practice year:", json.dumps(res["summary"]))
+                continue
+            rc = run_live(p, synthetic=a.synthetic, cfg=cfg)
+            print(port["id"], json.dumps(json.loads(p.status.read_text())))
+        except Exception as exc:  # one portfolio failing must not stop the others
+            logging.exception("Portfolio %s failed", port["id"])
+            rc = _write_failure(p, f"Run failed: {exc.__class__.__name__}: {exc}", [])
+        code = code or rc
+    (root / "docs").mkdir(exist_ok=True)
+    if not a.only:
+        (root / "docs" / "portfolios.json").write_text(json.dumps(listing, indent=1))
     return code
 
 

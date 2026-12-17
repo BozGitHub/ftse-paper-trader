@@ -23,5 +23,24 @@
   "commission_gbp": 1.0,
   "min_valid_tickers_pct": 0.9,
   "pending_order_max_days": 3,
-  "backtest_days": 250
+  "backtest_days": 250,
+  "portfolios": [
+    {
+      "id": "a",
+      "name": "A \u00b7 FTSE 100 by score",
+      "index": "100"
+    },
+    {
+      "id": "b",
+      "name": "B \u00b7 FTSE 350 risers",
+      "index": "350",
+      "weights": {
+        "mv5": 1,
+        "mv10": 1,
+        "mv20": 1
+      },
+      "spread_pct": 0.002,
+      "use_fundamentals": false
+    }
+  ]
 }

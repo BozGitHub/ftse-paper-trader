@@ -49,6 +49,19 @@ If a day's run is missed, the next run catches up day by day.
 The Accuracy tab shows whether high scores led to better returns and which factors helped.
 Use it to adjust the weights.
 
+## Portfolios
+
+`config.json` → `portfolios` lists the pretend portfolios run side by side, each with £5,000:
+
+- **A · FTSE 100 by score**: the 6-factor score above.
+- **B · FTSE 350 risers**: FTSE 100 + FTSE 250 companies (investment trusts and other funds
+  left out). It buys the 5 that rose most, ranked on a blend of their 5-, 10- and 20-day rises.
+  Same selling rules and costs, but with a 0.2% spread because smaller companies cost more
+  to trade.
+
+Each portfolio can override any rule in `config.json`. Portfolio A's files live in `data/`,
+the others in `data/<id>/`. The dashboard has a switch at the top.
+
 ## Layout
 
 ```

@@ -40,6 +40,9 @@ def indicators(md: MarketData) -> dict[str, pd.DataFrame]:
         "rsi": _rsi(adj),
         "macd_hist": hist,
         "macd_hist_prev": hist.shift(5),
+        "r5": adj / adj.shift(5) - 1,
+        "r10": adj / adj.shift(10) - 1,
+        "r20": adj / adj.shift(20) - 1,
         "r63": adj / adj.shift(63) - 1,
         "r126": adj / adj.shift(126) - 1,
         "idx_r63": (idx / idx.shift(63) - 1).to_frame("v"),
@@ -119,7 +122,12 @@ def score_day(md: MarketData, ind: dict, date, symbols: list[str],
         "trend": trend, "momentum": momentum, "elliott": elliott,
         "relative_strength": relative, "value": value, "volatility": volatility,
     }).reindex(symbols)
-    total = sum(out[f] * weights[f] for f in FACTORS) / sum(weights[f] for f in FACTORS)
+    # Recent rises (used by the "biggest movers" portfolio): % change and its rank 0-100.
+    for k in (5, 10, 20):
+        rise = row(f"r{k}")
+        out[f"rise{k}"] = (rise * 100).round(2)
+        out[f"mv{k}"] = _pct_rank(rise).round(1)
+    total = sum(out[k] * w for k, w in weights.items()) / sum(weights.values())
     out["score"] = total.round(1)
     for f in FACTORS:
         out[f] = out[f].round(1)
@@ -129,6 +137,13 @@ def score_day(md: MarketData, ind: dict, date, symbols: list[str],
     out["wave_conf"] = pd.Series({s: w["confidence"] for s, w in waves.items()})
     out["rank"] = out["score"].rank(ascending=False, method="first").astype(int)
     return out.sort_values("score", ascending=False)
+
+
+def mover_reason(row: pd.Series) -> str:
+    def p(k):
+        v = row.get(f"rise{k}")
+        return "n/a" if v is None or pd.isna(v) else f"{v:+.1f}%"
+    return f"up {p(5)} in 5 days, {p(10)} in 10, {p(20)} in 20"
 
 
 def reason(row: pd.Series) -> str:

@@ -30,9 +30,8 @@ jobs:
           cache: pip
       - run: pip install -r requirements.txt
 
-      - name: Practice run over the past year
-        if: ${{ inputs.backtest || hashFiles('data/backtest.json') == '' }}
-        run: python -m trader.run --backtest
+      - name: Practice run over the past year (new portfolios, or when asked)
+        run: python -m trader.run ${{ inputs.backtest && '--backtest' || '--backtest-missing' }}
 
       - name: Today's run
         id: live

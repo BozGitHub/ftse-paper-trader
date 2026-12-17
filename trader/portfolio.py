@@ -15,7 +15,7 @@ import math
 
 import pandas as pd
 
-from .factors import reason
+from .factors import mover_reason, reason
 
 
 def new_state(cfg: dict) -> dict:
@@ -242,7 +242,8 @@ def _decide(state, md, d, universe, cfg, scores, total, notes):
         state["pending"].append({
             "side": "BUY", "symbol": sym, "amount_gbp": round(amount, 2), "score": float(row["score"]),
             "rank": int(row["rank"]),
-            "reason": f"Bought: ranked #{int(row['rank'])}, " + reason(row),
+            "reason": f"Bought: ranked #{int(row['rank'])}, "
+                      + (mover_reason(row) if any(k.startswith("mv") for k in cfg["weights"]) else reason(row)),
             "created": d.strftime("%Y-%m-%d"), "age": 0,
         })
         per_sector[sec] = per_sector.get(sec, 0) + 1
