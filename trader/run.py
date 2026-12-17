@@ -79,9 +79,18 @@ def _drop_unfinished_day(md: data.MarketData) -> tuple[data.MarketData, str | No
 
 
 def _append_csv(path: Path, rows: list[dict]) -> None:
+    """Add rows to a CSV file. If the new rows have extra columns, the file is
+    rewritten with the wider header so every line keeps the same layout."""
     if not rows:
         return
     df = pd.DataFrame(rows)
+    if path.exists() and path.stat().st_size:
+        old_cols = list(pd.read_csv(path, nrows=0).columns)
+        if list(df.columns) != old_cols:
+            old = pd.read_csv(path)
+            cols = old_cols + [c for c in df.columns if c not in old_cols]
+            pd.concat([old, df], ignore_index=True).reindex(columns=cols).to_csv(path, index=False)
+            return
     df.to_csv(path, mode="a", header=not path.exists(), index=False)
 
 

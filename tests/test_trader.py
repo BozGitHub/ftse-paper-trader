@@ -151,3 +151,11 @@ def test_download_parses_yahoo_layout(tmp_path, monkeypatch):
     assert md.close["BBB.L"].iloc[-1] == pytest.approx(8.0)
     assert md.dividends["AAA.L"].sum() == pytest.approx(0.05)
     assert len(md.dates) == 5 and md.index.iloc[-1] == 8000.0
+
+
+def test_csv_append_handles_new_columns(tmp_path):
+    f = tmp_path / "x.csv"
+    run._append_csv(f, [{"a": 1, "close": 2}])
+    run._append_csv(f, [{"a": 3, "new": 9, "close": 4}])
+    df = pd.read_csv(f)
+    assert list(df["a"]) == [1, 3] and list(df["close"]) == [2, 4] and df["new"].iloc[1] == 9
