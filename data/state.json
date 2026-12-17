@@ -2,7 +2,7 @@
  "starting_cash": 5000,
  "cash": 245.0,
  "start_date": "2026-12-15",
- "last_date": "2026-12-16",
+ "last_date": "2026-12-17",
  "positions": {
   "LAND.L": {
    "units": 132.63117921683386,
@@ -12,11 +12,11 @@
    "name": "Land Securities",
    "sector": "Real Estate Investment Trusts",
    "industry": "Real Estate",
-   "peak": 7.12,
+   "peak": 7.195,
    "dividends": 0.0,
    "entry_score": 87.0,
    "entry_rank": 1,
-   "last_price": 7.08
+   "last_price": 7.195
   },
   "PSON.L": {
    "units": 72.08656458197382,
@@ -30,7 +30,7 @@
    "dividends": 0.0,
    "entry_score": 78.8,
    "entry_rank": 2,
-   "last_price": 13.18
+   "last_price": 13.09
   },
   "ULVR.L": {
    "units": 18.71079841537264,
@@ -44,7 +44,7 @@
    "dividends": 0.0,
    "entry_score": 78.6,
    "entry_rank": 3,
-   "last_price": 50.66
+   "last_price": 50.0
   },
   "AUTO.L": {
    "units": 166.13897879355787,
@@ -58,7 +58,7 @@
    "dividends": 0.0,
    "entry_score": 78.1,
    "entry_rank": 4,
-   "last_price": 5.645999755859375
+   "last_price": 5.674000244140625
   },
   "EZJ.L": {
    "units": 135.29140344181334,
@@ -72,14 +72,14 @@
    "dividends": 0.0,
    "entry_score": 77.9,
    "entry_rank": 5,
-   "last_price": 6.957999877929687
+   "last_price": 6.955999755859375
   }
  },
  "pending": [],
  "benchmark_units": 0.4714819275544076,
  "dividends_received": 0.0,
  "costs_paid": 33.33001988071453,
- "days_processed": 2,
- "avg_share_value": 4965.623333141016,
+ "days_processed": 3,
+ "avg_share_value": 5011.784749110507,
  "cooldown": {}
 }

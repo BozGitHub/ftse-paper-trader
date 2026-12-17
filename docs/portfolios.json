@@ -1,0 +1,12 @@
+[
+ {
+  "id": "a",
+  "name": "A \u00b7 FTSE 100 by score",
+  "file": "data.json"
+ },
+ {
+  "id": "b",
+  "name": "B \u00b7 FTSE 350 risers",
+  "file": "data_b.json"
+ }
+]
