@@ -47,6 +47,12 @@ jobs:
           git diff --cached --quiet || git commit -m "Daily run $(date -u +%F)"
           git push
 
+      - name: Phone notification
+        if: always()
+        env:
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+        run: python -m trader.notify ${{ steps.live.outcome == 'failure' && '--failed' || '' }}
+
       - name: Flag a failed run
         if: steps.live.outcome == 'failure'
         run: |
