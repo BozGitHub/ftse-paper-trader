@@ -1,13 +1,14 @@
 {
  "ok": true,
- "run_at": "2026-12-17T21:17:59+00:00",
- "last_date": "2026-12-17",
- "universe": 267,
- "valid": null,
- "problems": [],
+ "run_at": "2026-12-18T21:12:33+00:00",
+ "last_date": "2026-12-18",
+ "universe": 268,
+ "valid": 267,
+ "problems": [
+  "AMC.L: under 60 days of history."
+ ],
  "warnings": [],
  "messages": [
-  "Constituents unchanged. Constituents unchanged. FTSE 350 without 83 funds: 267 companies.",
-  "No new trading day since the last run (weekend or holiday)."
+  "Constituents unchanged. Constituents updated. Joined: IGG, SER, TBTG. Left: PEY, SEIT, VTY. FTSE 350 without 82 funds: 268 companies."
  ]
 }

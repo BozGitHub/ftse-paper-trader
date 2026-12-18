@@ -1,15 +1,16 @@
 epic,yahoo,name,sector,industry
 3IN,3IN.L,3i Infrastructure,Financial services,Financials
 AAF,AAF.L,Airtel Africa,Telecommunications service providers,Telecommunications
-AAL,AAL.L,Anglo American,Industrial metals and mining,Basic Materials
+AAL,AAL.L,Anglo American plc,Industrial metals and mining,Basic Materials
 ABDN,ABDN.L,Aberdeen Group,Investment banking and brokerage services,Financials
 ABF,ABF.L,Associated British Foods,Food producers,Consumer Staples
 ADM,ADM.L,Admiral Group,Non-life insurance,Financials
 AEP,AEP.L,AEP Plantations,Food producers,Consumer Staples
 AJB,AJB.L,AJ Bell,Financial services,Financials
 ALFA,ALFA.L,Alfa Financial Software,Software and computer services,Technology
+AMC,AMC.L,Airtel Mobile Commerce,Unclassified,Unclassified
 AMRQ,AMRQ.L,Amaroq,Industrial metals and mining,Basic Materials
-ANTO,ANTO.L,Antofagasta,Industrial metals and mining,Basic Materials
+ANTO,ANTO.L,Antofagasta plc,Industrial metals and mining,Basic Materials
 AO,AO.L,AO World,Retail,Consumer Discretionary
 APN,APN.L,Applied Nutrition,Food producers,Consumer Staples
 ASC,ASC.L,ASOS,Retailers,Consumer Discretionary
@@ -64,7 +65,7 @@ CVSG,CVSG.L,CVS Group,Health care,Health Care
 CWK,CWK.L,Cranswick,Food producers,Consumer Staples
 CWR,CWR.L,Ceres Power,Alternative energy,Energy
 DATA,DATA.L,GlobalData,Industrial goods and services,Industrials
-DCC,DCC.L,DCC,Industrial support services,Industrials
+DCC,DCC.L,DCC Energy,Industrial support services,Industrials
 DGE,DGE.L,Diageo,Beverages,Consumer Staples
 DLN,DLN.L,Derwent London,Real estate investment trusts,Real Estate
 DNLM,DNLM.L,Dunelm Group,Retailers,Consumer Discretionary
@@ -86,7 +87,7 @@ FCH,FCH.L,Funding Circle,Financial services,Financials
 FGP,FGP.L,FirstGroup,Travel and leisure,Consumer Discretionary
 FOUR,FOUR.L,4imprint,Media,Consumer Discretionary
 FRAS,FRAS.L,Frasers Group,Retailers,Consumer Discretionary
-FRES,FRES.L,Fresnillo,Precious metals and mining,Basic Materials
+FRES,FRES.L,Fresnillo plc,Precious metals and mining,Basic Materials
 FSG,FSG.L,Foresight Group,Investment banking and brokerage services,Financials
 GAMA,GAMA.L,Gamma Communications,Telecommunications,Telecommunications
 GAW,GAW.L,Games Workshop,Leisure goods,Consumer Discretionary
@@ -102,14 +103,14 @@ GPE,GPE.L,Great Portland Estates,Real estate investment trusts,Real Estate
 GRG,GRG.L,Greggs,Food and drug retailers,Consumer Staples
 GRI,GRI.L,Grainger,Real estate investment and services,Real Estate
 GROW,GROW.L,Molten Ventures,Financial services,Financials
-GSK,GSK.L,GSK,Pharmaceuticals and biotechnology,Health Care
+GSK,GSK.L,GSK plc,Pharmaceuticals and biotechnology,Health Care
 HAS,HAS.L,Hays,Support services,Industrials
 HBR,HBR.L,Harbour Energy,Oil and gas producers,Energy
 HFD,HFD.L,Halfords,Retailers,Consumer Discretionary
 HFG,HFG.L,Hilton Food Group,Food producers,Consumer Staples
 HIK,HIK.L,Hikma Pharmaceuticals,Pharmaceuticals and biotechnology,Health Care
 HILS,HILS.L,Hill & Smith,Industrial engineering,Industrials
-HLMA,HLMA.L,Halma,Electronic and electrical equipment,Industrials
+HLMA,HLMA.L,Halma plc,Electronic and electrical equipment,Industrials
 HLN,HLN.L,Haleon,Pharmaceuticals and biotechnology,Health Care
 HMSO,HMSO.L,Hammerson,Real estate investment trusts,Real Estate
 HOC,HOC.L,Hochschild Mining,Basic resources,Basic Materials
@@ -121,7 +122,7 @@ HWDN,HWDN.L,Howdens Joinery,Retailers,Consumer Discretionary
 IAG,IAG.L,International Airlines Group,Travel and leisure,Consumer Discretionary
 ICG,ICG.L,ICG,Investment banking and brokerage services,Financials
 IGG,IGG.L,IG Group,Investment banking and brokerage services,Financials
-IHG,IHG.L,IHG Hotels and Resorts,Travel and leisure,Consumer Discretionary
+IHG,IHG.L,IHG Hotels & Resorts,Travel and leisure,Consumer Discretionary
 IHP,IHP.L,IntegraFin Holdings,Financial services,Financials
 III,III.L,3i,Investment banking and brokerage services,Financials
 IMB,IMB.L,Imperial Brands,Tobacco,Consumer Staples
@@ -140,12 +141,12 @@ JDW,JDW.L,Wetherspoons,Travel and leisure,Consumer Discretionary
 JMAT,JMAT.L,Johnson Matthey,Chemicals,Basic Materials
 JSG,JSG.L,Johnson Service Group,Industrial support services,Industrials
 JUP,JUP.L,Jupiter Fund Management,Financial services,Financials
-KGF,KGF.L,Kingfisher,Retailers,Consumer Discretionary
+KGF,KGF.L,Kingfisher plc,Retailers,Consumer Discretionary
 KIE,KIE.L,Kier Group,Construction and materials,Industrials
 KLR,KLR.L,Keller Group,Construction and materials,Industrials
 KNOS,KNOS.L,Kainos,Software and computer services,Technology
 LAND,LAND.L,Land Securities,Real estate investment trusts,Real Estate
-LGEN,LGEN.L,Legal and General,Life insurance,Financials
+LGEN,LGEN.L,Legal & General,Life insurance,Financials
 LLOY,LLOY.L,Lloyds Banking Group,Banks,Financials
 LMP,LMP.L,LondonMetric Property,Real estate investment trusts,Real Estate
 LRE,LRE.L,Lancashire Holdings,Nonlife insurance,Financials
@@ -154,21 +155,21 @@ MAB,MAB.L,Mitchells & Butlers,Travel and leisure,Consumer Discretionary
 MEGP,MEGP.L,ME Group International,Leisure goods,Consumer Discretionary
 MGAM,MGAM.L,Morgan Advanced Materials,Electronic and electrical equipment,Industrials
 MGNS,MGNS.L,Morgan Sindall Group,Construction and materials,Industrials
-MKS,MKS.L,Marks and Spencer,"Personal care, drug and grocery stores",Consumer Staples
+MKS,MKS.L,Marks & Spencer,"Personal care, drug and grocery stores",Consumer Staples
 MNDI,MNDI.L,Mondi,Containers and packaging,Industrials
 MNG,MNG.L,M&G,Investment banking and brokerage services,Financials
 MNO,MNO.L,Meridian Mining,Industrial metals and mining,Basic Materials
 MONY,MONY.L,MONY Group,Media,Consumer Discretionary
 MOON,MOON.L,Moonpig,Retailers,Consumer Discretionary
 MRO,MRO.L,Melrose Industries,Aerospace and defense,Industrials
-MTLN,MTLN.L,Metlen Energy and Metals,"Gas, water and multi-utilities",Utilities
+MTLN,MTLN.L,Metlen Energy & Metals,"Gas, water and multi-utilities",Utilities
 MTO,MTO.L,Mitie,Support services,Industrials
 MTRO,MTRO.L,Metro Bank,Banks,Financials
 N91,N91.L,Ninety One,Financial services,Financials
 NCC,NCC.L,NCC Group,Software and computer services,Technology
-NG,NG.L,National Grid,"Gas, water and multi-utilities",Utilities
+NG,NG.L,National Grid plc,"Gas, water and multi-utilities",Utilities
 NWG,NWG.L,NatWest Group,Banks,Financials
-NXT,NXT.L,Next,Retailers,Consumer Discretionary
+NXT,NXT.L,Next plc,Retailers,Consumer Discretionary
 OCDO,OCDO.L,Ocado Group,Food and drug retailers,Consumer Staples
 ONT,ONT.L,Oxford Nanopore Technologies,Health care,Health Care
 OSB,OSB.L,OSB Group,Banks,Financials
@@ -186,9 +187,9 @@ POLN,POLN.L,Pollen Street Group,Financial services,Financials
 PPET,PPET.L,Patria Private Equity Trust,Financial services,Financials
 PPH,PPH.L,PPHE Hotel Group,Travel and leisure,Consumer Discretionary
 PRN,PRN.L,Princes Group,Food and drink,Consumer Staples
-PRU,PRU.L,Prudential,Life insurance,Financials
+PRU,PRU.L,Prudential plc,Life insurance,Financials
 PSN,PSN.L,Persimmon,Household goods and home construction,Consumer Discretionary
-PSON,PSON.L,Pearson,Media,Consumer Discretionary
+PSON,PSON.L,Pearson plc,Media,Consumer Discretionary
 PTEC,PTEC.L,Playtech,Software and computer services,Technology
 QLT,QLT.L,Quilter,Financial services,Financials
 QQ,QQ.L,Qinetiq,Aerospace and defence,Industrials
@@ -208,33 +209,34 @@ RSW,RSW.L,Renishaw,Electronic and electrical equipment,Industrials
 RTO,RTO.L,Rentokil Initial,Industrial support services,Industrials
 SAFE,SAFE.L,Safestore,Real estate investment trusts,Real Estate
 SAGA,SAGA.L,Saga,Travel and leisure,Consumer Discretionary
-SBRY,SBRY.L,Sainsburys,"Personal care, drug and grocery stores",Consumer Staples
+SBRY,SBRY.L,Sainsbury's,"Personal care, drug and grocery stores",Consumer Staples
 SCT,SCT.L,Softcat,Software and computer services,Technology
 SDLF,SDLF.L,Standard Life,Life insurance,Financials
-SEIT,SEIT.L,SDCL Efficiency Income Trust,Energy,Energy
 SEQI,SEQI.L,Sequoia Economic Infrastructure Income Fund,Financial services,Financials
+SER,SER.L,Serica Energy,Non-renewable energy,Energy
 SGE,SGE.L,Sage Group,Software and computer services,Technology
 SGRO,SGRO.L,Segro,Real estate investment trusts,Real Estate
 SHAW,SHAW.L,Shawbrook Bank,Banking,Financials
 SHC,SHC.L,Shaftesbury Capital,Real estate investment trusts,Real Estate
-SHEL,SHEL.L,Shell,Non-renewable energy,Energy
+SHEL,SHEL.L,Shell plc,Non-renewable energy,Energy
 SMIN,SMIN.L,Smiths Group,General industrials,Industrials
 SMWH,SMWH.L,WHSmith,Retailers,Consumer Discretionary
-SN,SN.L,Smith and Nephew,Medical equipment and services,Health Care
+SN,SN.L,Smith & Nephew,Medical equipment and services,Health Care
 SOI,SOI.L,Schroder Oriental Income Fund,Financial services,Financials
 SPX,SPX.L,Spirax Group,Industrial engineering,Industrials
 SRE,SRE.L,Sirius Real Estate,Real estate,Real Estate
 SRP,SRP.L,Serco,Support services,Industrials
-SSE,SSE.L,SSE,Electricity,Utilities
+SSE,SSE.L,SSE plc,Electricity,Utilities
 SSPG,SSPG.L,SSP Group,Retailers,Consumer Discretionary
 STAN,STAN.L,Standard Chartered,Banks,Financials
-STJ,STJ.L,St Jamess Place,Investment banking and brokerage services,Financials
+STJ,STJ.L,St. James's Place,Investment banking and brokerage services,Financials
 SUPR,SUPR.L,Supermarket Income REIT,Real estate investment trusts,Real Estate
 SVS,SVS.L,Savills,Real estate investment and services,Real Estate
 SVT,SVT.L,Severn Trent,"Gas, water and multi-utilities",Utilities
 SYNC,SYNC.L,Syncona,Pharmaceuticals and biotechnology,Health Care
 TATE,TATE.L,Tate & Lyle,Food producers,Consumer Staples
 TBCG,TBCG.L,TBC Bank,Banks,Financials
+TBTG,TBTG.L,The Beauty Tech Group,"Personal care, drug and grocery stores",Consumer Staples
 TCAP,TCAP.L,TP ICAP,Support services,Industrials
 TEP,TEP.L,Telecom Plus,Telecomms,Telecommunications
 THG,THG.L,THG,Personal products,Consumer Staples
@@ -254,7 +256,6 @@ VLX,VLX.L,Volex,Industrial goods and services,Industrials
 VOD,VOD.L,Vodafone Group,Telecommunications service providers,Telecommunications
 VOF,VOF.L,VinaCapital Vietnam Opportunity Fund,General financial,Financials
 VSVS,VSVS.L,Vesuvius,General industrials,Industrials
-VTY,VTY.L,Vistry Group,Home construction,Consumer Discretionary
 WEIR,WEIR.L,Weir,Industrial engineering,Industrials
 WIX,WIX.L,Wickes,Retailers,Consumer Discretionary
 WIZZ,WIZZ.L,Wizz Air,Travel and leisure,Consumer Discretionary

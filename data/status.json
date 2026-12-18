@@ -1,13 +1,14 @@
 {
  "ok": true,
- "run_at": "2026-12-17T21:17:45+00:00",
- "last_date": "2026-12-17",
+ "run_at": "2026-12-18T21:12:20+00:00",
+ "last_date": "2026-12-18",
  "universe": 100,
- "valid": null,
- "problems": [],
+ "valid": 99,
+ "problems": [
+  "AMC.L: under 60 days of history."
+ ],
  "warnings": [],
  "messages": [
-  "Constituents unchanged.",
-  "No new trading day since the last run (weekend or holiday)."
+  "Constituents updated. Joined: AMC. Left: IGG."
  ]
 }
