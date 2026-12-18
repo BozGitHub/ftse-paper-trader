@@ -79,7 +79,7 @@ canvas{max-height:230px}
         <div class="stat"><div class="l">Costs paid</div><div class="v" id="costs">–</div></div>
       </div>
     </div>
-    <div class="card"><div class="row"><b>Our picks vs the market</b><span class="muted small" id="since"></span></div><canvas id="chart"></canvas></div>
+    <div class="card"><div class="row"><b>Our picks vs the market</b><span class="muted small" id="since"></span></div><canvas id="chart"></canvas><div id="chart-empty" class="empty" style="display:none">The chart fills in after a couple of trading days.</div></div>
     <h2>Spread across industries</h2>
     <div class="card" id="sectors"></div>
     <h2>Orders for next market open</h2>
@@ -178,8 +178,14 @@ function render(d) {
   $("divs").textContent = gbp(s.dividends);
   $("costs").textContent = gbp(s.costs);
   $("since").textContent = s.days + (s.days === 1 ? " day" : " days");
-  if (d.history.length > 1) lineChart("chart", d.history);
-  else $("chart").outerHTML = `<div class="empty">The chart fills in after a couple of trading days.</div>`;
+  const enough = d.history.length > 1;
+  $("chart").style.display = enough ? "" : "none";
+  $("chart-empty").style.display = enough ? "none" : "";
+  if (enough) lineChart("chart", d.history);
+  else {
+    if (charts.chart) { charts.chart.destroy(); delete charts.chart; }
+    $("chart").parentElement.style.height = "";
+  }
 
   const sec = Object.entries(d.sectors || {});
   $("sectors").innerHTML = sec.length ? sec.map(([k, v]) => {

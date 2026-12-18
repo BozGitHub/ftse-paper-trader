@@ -195,11 +195,12 @@ def run_live(p: Paths, synthetic: bool = False, cfg: dict | None = None) -> int:
             latest = latest.join(last_scores[["wave", "wave_dir", "wave_conf", "rsi"]], how="left")
 
     ok = latest_quality is None or latest_quality["ok"]
+    prev_status = json.loads(p.status.read_text()) if p.status.exists() else {}
     status = {
         "ok": ok, "run_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "last_date": state["last_date"], "universe": len(umap),
-        "valid": len(latest_quality["valid"]) if latest_quality else None,
-        "problems": (latest_quality["problems"][:15] if latest_quality else []),
+        "valid": len(latest_quality["valid"]) if latest_quality else prev_status.get("valid"),
+        "problems": (latest_quality["problems"][:15] if latest_quality else prev_status.get("problems", [])),
         "warnings": md.warnings[:15], "messages": msgs[-30:],
     }
     p.status.write_text(json.dumps(status, indent=1))
