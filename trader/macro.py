@@ -113,7 +113,7 @@ def _boe(code: str) -> pd.DataFrame:
     lines = text.splitlines()
     start = next((i for i, l in enumerate(lines) if l.upper().startswith("DATE")), None)
     if start is None:
-        print("   BoE reply began:", text[:200].replace("\n", " "))
+        print("   BoE reply began:", text[:400].replace("\n", " | "))
         raise ValueError("Bank of England did not return a CSV")
     df = pd.read_csv(io.StringIO("\n".join(lines[start:])))
     df = df.iloc[:, :2]
@@ -145,7 +145,7 @@ def _ons(path: str) -> pd.DataFrame:
 
 
 def _fred(code: str) -> pd.DataFrame:
-    r = _get(f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={code}", tries=2, timeout=120)
+    r = _get(f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={code}", tries=1, timeout=45)
     df = pd.read_csv(io.StringIO(r.text))
     df.columns = ["Date", "Value"]
     df["Date"] = pd.to_datetime(df["Date"])
@@ -187,8 +187,15 @@ def main(argv=None) -> int:
         attempt(lambda c=code: _boe(c), name, desc, units, "Bank of England", code)
     for (path, code), (name, desc, units) in ONS.items():
         attempt(lambda p=path: _ons(p), name, desc, units, "ONS", code)
+    fred_ok = True
     for code, (name, desc, units) in FRED.items():
+        if not fred_ok:  # site not answering: don't wait on every series
+            summary.append({"file": "", "description": desc, "source": "FRED (St Louis Fed)", "code": code,
+                            "note": "not available: site not responding"})
+            continue
+        before = len(summary)
         attempt(lambda c=code: _fred(c), name, desc, units, "FRED (St Louis Fed)", code)
+        fred_ok = bool(summary[before].get("file"))
 
     import yfinance as yf
     raw = yf.download(list(YAHOO), period="max", interval="1d", auto_adjust=False,
