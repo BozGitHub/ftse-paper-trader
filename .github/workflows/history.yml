@@ -2,6 +2,9 @@ name: Download price history
 
 on:
   workflow_dispatch:
+  schedule:
+    # Saturdays 06:41 UTC: full refresh of all history
+    - cron: "41 6 * * 6"
 
 permissions:
   contents: write
@@ -18,6 +21,7 @@ jobs:
           cache: pip
       - run: pip install -r requirements.txt
       - run: python -m trader.history --out /tmp/history
+      - run: python -m trader.macro --out /tmp/history
       - name: Save to the history-data branch
         run: |
           cd /tmp/history

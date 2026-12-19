@@ -39,6 +39,14 @@ Downloaded from Yahoo Finance on {date}. For personal research only.
 
 summary.csv lists every file with its company name, index, sector, currency,
 first and last date and number of days.
+
+The "_economy and markets" folder has interest rates, gilt yields, inflation, GDP,
+jobs, confidence, commodities, currencies and overseas markets, from the Bank of
+England, the ONS, the St Louis Fed (FRED) and Yahoo. Its _summary.csv explains each
+file, its units, how often it is published and where it came from.
+
+The whole folder is refreshed every Saturday. Double-click "Update data.bat" to
+fetch the latest copy.
 """
 
 
