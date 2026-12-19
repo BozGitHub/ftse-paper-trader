@@ -157,19 +157,31 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default="history")
     a = ap.parse_args(argv)
-    out = Path(a.out) / "_economy and markets"
-    out.mkdir(parents=True, exist_ok=True)
+    root = Path(a.out)
+    out = root
+    for sub in ("UK economy", "World markets", "Commodities", "Indexes and currencies"):
+        (root / sub).mkdir(parents=True, exist_ok=True)
     summary = []
+
+    def folder(source, code):
+        if source == "ONS":
+            return "UK economy"
+        if code in ("^FTAS", "EURUSD=X", "GBPJPY=X"):
+            return "Indexes and currencies"
+        if code in ("BZ=F", "CL=F", "NG=F", "GC=F", "SI=F", "HG=F", "BTC-USD"):
+            return "Commodities"
+        return "World markets"
 
     def save(df, name, desc, units, source, code):
         if df is None or df.empty:
             raise ValueError("no rows")
         df = df.sort_values("Date")
         df["Date"] = pd.to_datetime(df["Date"]).dt.date
-        df.to_csv(out / f"{name}.csv", index=False, float_format="%.6g")
+        rel = f"{folder(source, code)}/{name}.csv"
+        df.to_csv(root / rel, index=False, float_format="%.6g")
         gaps = pd.Series(pd.to_datetime(df["Date"])).diff().dt.days.median()
         freq = "daily" if gaps <= 4 else "monthly" if gaps <= 40 else "quarterly" if gaps <= 100 else "yearly"
-        summary.append({"file": f"{name}.csv", "description": desc, "units": units, "frequency": freq,
+        summary.append({"file": rel, "description": desc, "units": units, "frequency": freq,
                         "source": source, "code": code, "first_date": str(df["Date"].iloc[0]),
                         "last_date": str(df["Date"].iloc[-1]), "rows": len(df)})
 
@@ -183,20 +195,10 @@ def main(argv=None) -> int:
             print("FAIL", name, exc)
         time.sleep(0.5)
 
-    for code, (name, desc, units) in BOE.items():
-        attempt(lambda c=code: _boe(c), name, desc, units, "Bank of England", code)
+    # Bank of England and FRED refuse downloads from GitHub's servers; those come in
+    # as the two "manual" files fetched through a normal browser (data/manual/).
     for (path, code), (name, desc, units) in ONS.items():
         attempt(lambda p=path: _ons(p), name, desc, units, "ONS", code)
-    fred_ok = True
-    for code, (name, desc, units) in FRED.items():
-        if not fred_ok:  # site not answering: don't wait on every series
-            summary.append({"file": "", "description": desc, "source": "FRED (St Louis Fed)", "code": code,
-                            "note": "not available: site not responding"})
-            continue
-        before = len(summary)
-        attempt(lambda c=code: _fred(c), name, desc, units, "FRED (St Louis Fed)", code)
-        fred_ok = bool(summary[before].get("file"))
-
     import yfinance as yf
     raw = yf.download(list(YAHOO), period="max", interval="1d", auto_adjust=False,
                       group_by="ticker", threads=True, progress=False)
@@ -208,7 +210,17 @@ def main(argv=None) -> int:
             return df.reset_index(names="Date")
         attempt(get, name, desc, "price", "Yahoo Finance", sym)
 
-    pd.DataFrame(summary).to_csv(out / "_summary.csv", index=False)
+    manual = Path(__file__).resolve().parent.parent / "data" / "manual"
+    notes = {"Bank of England rates.csv": "Bank of England: base rate, SONIA, gilt yields, mortgage rates and approvals, sterling index, $ and EUR per pound",
+             "US rates and OECD confidence.csv": "St Louis Fed (FRED): US interest rates and yields, UK consumer/business confidence (OECD), UK house prices (BIS), UK 10yr yield (OECD)"}
+    import shutil
+    for f in sorted(manual.glob("*.csv")) if manual.exists() else []:
+        shutil.copy(f, root / "UK economy" / f.name)
+        df = pd.read_csv(f)
+        summary.append({"file": f"UK economy/{f.name}", "description": notes.get(f.name, ""), "units": "see column names",
+                        "frequency": "monthly", "source": "fetched through a browser; ask Claude to refresh",
+                        "code": "", "first_date": str(df.iloc[0, 0]), "last_date": str(df.iloc[-1, 0]), "rows": len(df)})
+    pd.DataFrame(summary).to_csv(root / "summary of economy and markets.csv", index=False)
     ok = sum(1 for s in summary if s.get("file"))
     print(f"{ok} of {len(summary)} economic/market series saved")
     return 0

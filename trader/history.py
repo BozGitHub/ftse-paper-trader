@@ -20,35 +20,54 @@ EXTRA = {
     "^FTSE": ("FTSE 100 index", "Index"),
     "^FTMC": ("FTSE 250 index", "Index"),
     "^FTLC": ("FTSE 350 index", "Index"),
-    "GBPUSD=X": ("Pound to US dollar", "Currency"),
-    "EURGBP=X": ("Euro to pound", "Currency"),
+    "GBPUSD=X": ("Pound to US dollar (daily)", "Currency"),
+    "EURGBP=X": ("Euro to pound (daily)", "Currency"),
 }
 
-README = """UK share price history
-======================
+README = r"""UK share price and economic history
+================================
 
-Downloaded from Yahoo Finance on {date}. For personal research only.
+Downloaded {date}. For personal research only.
 
-- One file per share, named by its London ticker (BP.csv, BT-A.csv ...).
-  Index and exchange-rate files are in the "_indexes and fx" folder.
-- Columns: Date, Open, High, Low, Close, Adj Close, Volume, Dividends, Stock Splits
-- Prices are in the currency shown in summary.csv. Most London shares are quoted in
-  PENCE (GBp): divide by 100 for pounds. A few are in GBP, USD or EUR.
-- "Adj Close" is adjusted for dividends and splits; use it to work out returns.
+Folders
+-------
+Shares\FTSE 100\, Shares\FTSE 250\
+    One file per company, named by its London ticker (BP.csv, BT-A.csv ...).
+    Columns: Date, Open, High, Low, Close, Adj Close, Volume, Dividends, Stock Splits
+    Most London shares are priced in PENCE: divide by 100 for pounds. A few are in
+    GBP, USD or EUR - see the currency column in summary.csv.
+    "Adj Close" is adjusted for dividends and splits: use it to work out returns.
+Indexes and currencies\
+    FTSE 100, 250, 350 and All-Share indexes, and daily exchange rates.
+UK economy\
+    Bank of England rates.csv - base rate, SONIA, gilt yields (5, 10, 20 year),
+        mortgage rates and approvals, sterling index, $ and EUR per pound (monthly).
+    US rates and OECD confidence.csv - US interest rates and yields, UK consumer and
+        business confidence, UK house prices, UK 10-year yield back to 1960 (monthly).
+    Inflation (CPI, CPIH, RPI), GDP, unemployment, employment, wages, retail sales
+        and government debt from the Office for National Statistics.
+World markets\
+    S&P 500, Nasdaq, DAX, Euro Stoxx 50, Nikkei, Hang Seng, VIX, US 10-year yield,
+    US dollar index.
+Commodities\
+    Brent and WTI oil, natural gas, gold, silver, copper, Bitcoin.
+
+summary.csv lists every company file: name, index, sector, currency, date range.
+summary of economy and markets.csv explains every other file: units, how often it
+is published and where it came from.
+
+Things to know
+--------------
 - Only today's FTSE 350 members are included. Companies that were taken over or
-  delisted aren't, so long-run results look better than reality.
-- Older data (1990s) can have gaps or odd values.
+  delisted are missing, so long-run results look better than reality.
+- Older data (1990s and before) can have gaps or odd values.
+- Princes Group is saved as PRN_.csv because Windows doesn't allow "PRN" as a name.
 
-summary.csv lists every file with its company name, index, sector, currency,
-first and last date and number of days.
-
-The "_economy and markets" folder has interest rates, gilt yields, inflation, GDP,
-jobs, confidence, commodities, currencies and overseas markets, from the Bank of
-England, the ONS, the St Louis Fed (FRED) and Yahoo. Its _summary.csv explains each
-file, its units, how often it is published and where it came from.
-
-The whole folder is refreshed every Saturday. Double-click "Update data.bat" to
-fetch the latest copy.
+Updating
+--------
+Everything is refreshed every Saturday. Double-click "Update data.bat" to fetch
+the latest copy. The two files in UK economy that come from the Bank of England
+and the St Louis Fed are refreshed when you ask Claude to fetch them again.
 """
 
 
@@ -64,7 +83,8 @@ def main(argv=None) -> int:
         for r in universe.load(root / fname):
             members.setdefault(r["yahoo"], {**r, "index": idx})
     out = Path(a.out)
-    (out / "_indexes and fx").mkdir(parents=True, exist_ok=True)
+    for sub in ("Shares/FTSE 100", "Shares/FTSE 250", "Indexes and currencies"):
+        (out / sub).mkdir(parents=True, exist_ok=True)
 
     symbols = list(members) + list(EXTRA)
     rows = []
@@ -87,14 +107,14 @@ def main(argv=None) -> int:
             df = df[cols]
             if sym in EXTRA:
                 name, kind = EXTRA[sym]
-                fname = f"_indexes and fx/{sym.strip('^').replace('=X', '')}.csv"
+                fname = f"Indexes and currencies/{name}.csv"
                 info = {"name": name, "index": kind, "sector": "", "epic": sym}
             else:
                 info = members[sym]
-                fname = sym.removesuffix(".L")
-                if fname.upper() in WINDOWS_RESERVED:  # e.g. PRN can't be a file name on Windows
-                    fname += "_"
-                fname += ".csv"
+                base = sym.removesuffix(".L")
+                if base.upper() in WINDOWS_RESERVED:  # e.g. PRN can't be a file name on Windows
+                    base += "_"
+                fname = f"Shares/{info['index']}/{base}.csv"
             df.to_csv(out / fname, float_format="%.6g")
             cur = ""
             if sym not in EXTRA:
