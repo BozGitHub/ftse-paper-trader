@@ -14,6 +14,8 @@ import pandas as pd
 
 from . import universe
 
+WINDOWS_RESERVED = {"CON", "PRN", "AUX", "NUL", *(f"COM{i}" for i in range(10)), *(f"LPT{i}" for i in range(10))}
+
 EXTRA = {
     "^FTSE": ("FTSE 100 index", "Index"),
     "^FTMC": ("FTSE 250 index", "Index"),
@@ -89,7 +91,10 @@ def main(argv=None) -> int:
                 info = {"name": name, "index": kind, "sector": "", "epic": sym}
             else:
                 info = members[sym]
-                fname = sym.removesuffix(".L") + ".csv"
+                fname = sym.removesuffix(".L")
+                if fname.upper() in WINDOWS_RESERVED:  # e.g. PRN can't be a file name on Windows
+                    fname += "_"
+                fname += ".csv"
             df.to_csv(out / fname, float_format="%.6g")
             cur = ""
             if sym not in EXTRA:
