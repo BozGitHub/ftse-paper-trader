@@ -25,8 +25,10 @@ Each share gets a score from 0 to 100, made up of:
 - Hold the **5 highest-scoring shares**, about equal amounts each, keeping 5% in cash
 - **At most 2 from any one sector**
 - Each holding is **reviewed after 20 trading days**. It's kept if it's still ranked in the
-  top 15, otherwise it's sold and replaced by the best-ranked share not already held.
-- **Stop-loss:** sell if down 10% from the buy price. **Take-profit:** sell if up 20%.
+  top 20, otherwise it's sold and replaced by the best-ranked share not already held.
+- **Stop-loss:** sell if down 20% from the buy price. No take-profit: winners are left to run.
+  (Chosen after a 2005-2026 back-test in which these "fewer trades" rules beat the
+  original 10% stop / 20% take-profit / top-15 rules in every period for both portfolios.)
 - A share that has just been sold can't be bought back for 10 trading days.
 - Costs: 0.5% stamp duty on buys, 0.1% spread each way and £1 per trade. Dividends are paid
   into cash.
