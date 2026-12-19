@@ -13,6 +13,7 @@ from pathlib import Path
 import pandas as pd
 
 from . import universe
+from .data import unit_shift_factors
 
 WINDOWS_RESERVED = {"CON", "PRN", "AUX", "NUL", *(f"COM{i}" for i in range(10)), *(f"LPT{i}" for i in range(10))}
 
@@ -60,7 +61,9 @@ Things to know
 --------------
 - Only today's FTSE 350 members are included. Companies that were taken over or
   delisted are missing, so long-run results look better than reality.
-- Older data (1990s and before) can have gaps or odd values.
+- Older data (1990s and before) can have gaps or odd values. Yahoo's old records
+  sometimes switch between pounds and pence (or slip by x10) for a while; those
+  jumps have been detected and corrected, so every file uses one unit throughout.
 - Princes Group is saved as PRN_.csv because Windows doesn't allow "PRN" as a name.
 
 Updating
@@ -104,7 +107,13 @@ def main(argv=None) -> int:
             df.index = pd.to_datetime(df.index).tz_localize(None).date
             df.index.name = "Date"
             cols = [c for c in ["Open", "High", "Low", "Close", "Adj Close", "Volume", "Dividends", "Stock Splits"] if c in df]
-            df = df[cols]
+            df = df[cols].copy()
+            if sym not in EXTRA or sym.startswith("^"):
+                # undo pounds/pence (and stray x10) switches in Yahoo's old data
+                f = unit_shift_factors(df[["Close"]])["Close"]
+                for c in ("Open", "High", "Low", "Close", "Adj Close", "Dividends"):
+                    if c in df:
+                        df[c] = df[c] * f
             if sym in EXTRA:
                 name, kind = EXTRA[sym]
                 fname = f"Indexes and currencies/{name}.csv"

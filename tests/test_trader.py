@@ -160,3 +160,15 @@ def test_csv_append_handles_new_columns(tmp_path):
     run._append_csv(f, [{"a": 3, "new": 9, "close": 4}])
     df = pd.read_csv(f)
     assert list(df["a"]) == [1, 3] and list(df["close"]) == [2, 4] and df["new"].iloc[1] == 9
+
+
+def test_unit_shift_after_gap_is_undone():
+    idx = pd.bdate_range("2011-01-03", periods=8)
+    s = pd.DataFrame({"X.L": [19.6, 19.4, 19.5, np.nan, 1062.0, 1120.0, 1060.0, 1070.0],
+                      "Y.L": [100.0, 101, 1.02, 1.01, 102, 103, 104, 105]}, index=idx)
+    f = data.unit_shift_factors(s)
+    fixed = s * f
+    assert fixed["X.L"].iloc[0] == pytest.approx(1960.0)       # pounds -> pence
+    assert fixed["X.L"].iloc[-1] == 1070.0                      # latest prices untouched
+    assert fixed["Y.L"].iloc[2] == pytest.approx(102.0)         # two-day x0.01 blip fixed
+    assert fixed["Y.L"].iloc[0] == 100.0

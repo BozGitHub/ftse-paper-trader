@@ -41,6 +41,29 @@ class MarketData:
 
 # ---------------------------------------------------------------- cleaning ---
 
+def unit_shift_factors(close: pd.DataFrame) -> pd.DataFrame:
+    """Yahoo's long London histories sometimes switch units (pounds vs pence, or a
+    stray x10) for a stretch of days or for good, often after a gap. Any jump of
+    more than ~8x between consecutive prices is treated as a unit change: rounded
+    to the nearest power of 10 and undone. The most recent prices are taken as
+    correct. Returns the multiplier to apply to every price on every day."""
+    out = pd.DataFrame(1.0, index=close.index, columns=close.columns)
+    for sym in close.columns:
+        s = close[sym]
+        s = s[(s > 0) & s.notna()]
+        if len(s) < 2:
+            continue
+        step = np.log10(s).diff()
+        k = step.where(step.abs() > 0.9, 0.0).round()
+        if not k.any():
+            continue
+        # a jump at day t means every day BEFORE t needs scaling by 10**k
+        after = k[::-1].cumsum()[::-1].shift(-1).fillna(0.0)
+        out.loc[s.index, sym] = 10.0 ** after
+    # days with no price take the factor of the next priced day
+    return out.where(close.notna()).bfill().fillna(1.0)
+
+
 def fix_pence_glitches(df: pd.DataFrame) -> pd.DataFrame:
     """Yahoo occasionally reports a London price in pounds instead of pence (or the
     reverse) for a day. Spot values about 100x away from recent prices and rescale."""
@@ -125,10 +148,11 @@ def download(symbols: list[str], data_dir: Path, period: str = "2y", index_symbo
 
     # Use only days when the London market traded (index has a value).
     days = index.dropna().index
-    o = fix_pence_glitches(stocks("Open")).reindex(days)
-    c = fix_pence_glitches(stocks("Close")).reindex(days)
-    a = fix_pence_glitches(stocks("Adj Close")).reindex(days)
-    dv = stocks("Dividends").reindex(days).fillna(0.0)
+    f = unit_shift_factors(stocks("Close"))
+    o = fix_pence_glitches(stocks("Open") * f).reindex(days)
+    c = fix_pence_glitches(stocks("Close") * f).reindex(days)
+    a = fix_pence_glitches(stocks("Adj Close") * f).reindex(days)
+    dv = (stocks("Dividends") * f).reindex(days).fillna(0.0)
     fx = fx.reindex(days).ffill()
 
     return MarketData(
