@@ -16,7 +16,25 @@ from pathlib import Path
 import pandas as pd
 import requests
 
-UA = {"User-Agent": "Mozilla/5.0 (personal research; uk-share-history)"}
+UA = {
+    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) "
+                  "Chrome/131.0 Safari/537.36",
+    "Accept": "text/csv,text/html,application/json;q=0.9,*/*;q=0.8",
+    "Accept-Language": "en-GB,en;q=0.9",
+}
+
+
+def _get(url: str, tries: int = 3, timeout: int = 90) -> requests.Response:
+    last = None
+    for i in range(tries):
+        try:
+            r = requests.get(url, headers=UA, timeout=timeout)
+            r.raise_for_status()
+            return r
+        except Exception as exc:
+            last = exc
+            time.sleep(3 * (i + 1))
+    raise last
 
 # Bank of England database (daily/monthly): code -> (file name, description, units)
 BOE = {
@@ -91,18 +109,22 @@ YAHOO = {
 def _boe(code: str) -> pd.DataFrame:
     url = ("https://www.bankofengland.co.uk/boeapps/database/_iadb-fromshowcolumns.asp?csv.x=yes"
            f"&Datefrom=01/Jan/1950&Dateto=now&SeriesCodes={code}&CSVF=TN&UsingCodes=Y&VPD=Y&VFD=N")
-    r = requests.get(url, headers=UA, timeout=60)
-    r.raise_for_status()
-    df = pd.read_csv(io.StringIO(r.text))
+    text = _get(url).text
+    lines = text.splitlines()
+    start = next((i for i, l in enumerate(lines) if l.upper().startswith("DATE")), None)
+    if start is None:
+        print("   BoE reply began:", text[:200].replace("\n", " "))
+        raise ValueError("Bank of England did not return a CSV")
+    df = pd.read_csv(io.StringIO("\n".join(lines[start:])))
+    df = df.iloc[:, :2]
     df.columns = ["Date", "Value"]
     df["Date"] = pd.to_datetime(df["Date"], format="%d %b %Y")
-    return df
+    df["Value"] = pd.to_numeric(df["Value"], errors="coerce")
+    return df.dropna()
 
 
 def _ons(path: str) -> pd.DataFrame:
-    r = requests.get(f"https://www.ons.gov.uk{path}/data", headers=UA, timeout=60)
-    r.raise_for_status()
-    j = r.json()
+    j = _get(f"https://www.ons.gov.uk{path}/data").json()
     for key, fmt in (("months", "%Y %b"), ("quarters", None), ("years", "%Y")):
         rows = j.get(key) or []
         if rows:
@@ -123,8 +145,7 @@ def _ons(path: str) -> pd.DataFrame:
 
 
 def _fred(code: str) -> pd.DataFrame:
-    r = requests.get(f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={code}", headers=UA, timeout=60)
-    r.raise_for_status()
+    r = _get(f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={code}", tries=2, timeout=120)
     df = pd.read_csv(io.StringIO(r.text))
     df.columns = ["Date", "Value"]
     df["Date"] = pd.to_datetime(df["Date"])
