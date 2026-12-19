@@ -1,0 +1,33 @@
+file,description,units,frequency,source,code,first_date,last_date,rows
+UK economy/Inflation CPI.csv,CPI annual inflation rate,%,monthly,ONS,D7G7,1989-01-01,2026-11-01,455
+UK economy/Inflation CPIH.csv,CPIH annual inflation rate,%,monthly,ONS,L55O,1989-01-01,2026-11-01,455
+UK economy/Inflation RPI.csv,RPI annual inflation rate,%,monthly,ONS,CZBH,1948-06-01,2026-11-01,942
+UK economy/GDP growth quarterly.csv,"Real GDP growth, quarter on quarter",%,quarterly,ONS,IHYQ,1955-04-01,2026-04-01,285
+UK economy/GDP growth annual.csv,"Real GDP growth, year on year",%,quarterly,ONS,IHYR,1956-01-01,2026-04-01,282
+UK economy/GDP monthly index.csv,Monthly GDP index (2019=100),index,monthly,ONS,ECY2,1997-01-01,2026-10-01,358
+UK economy/Unemployment rate.csv,"Unemployment rate, 16+",%,monthly,ONS,MGSX,1971-02-01,2026-09-01,668
+UK economy/Employment rate.csv,"Employment rate, 16-64",%,monthly,ONS,LF24,1971-02-01,2026-09-01,668
+UK economy/Wage growth.csv,"Average weekly earnings growth, 3-month average yoy",%,monthly,ONS,KAC3,2001-03-01,2026-10-01,308
+UK economy/Retail sales volume.csv,Retail sales volume index,index,monthly,ONS,J5EK,1996-01-01,2026-11-01,371
+UK economy/Public debt pct GDP.csv,"Public sector net debt, % of GDP",%,monthly,ONS,HF6X,1993-03-01,2026-10-01,404
+Indexes and currencies/FTSE All-Share.csv,FTSE All-Share index,price,daily,Yahoo Finance,^FTAS,1980-02-12,2026-12-18,11844
+World markets/S&P 500.csv,US S&P 500 index,price,daily,Yahoo Finance,^GSPC,1928-01-13,2026-12-18,24851
+World markets/Nasdaq.csv,US Nasdaq Composite,price,daily,Yahoo Finance,^IXIC,1971-02-05,2026-12-18,14086
+World markets/Euro Stoxx 50.csv,Eurozone top 50 shares,price,daily,Yahoo Finance,^STOXX50E,2007-03-30,2026-12-18,4946
+World markets/DAX.csv,German DAX index,price,daily,Yahoo Finance,^GDAXI,1987-12-30,2026-12-18,9857
+World markets/Nikkei 225.csv,Japan Nikkei 225,price,daily,Yahoo Finance,^N225,1965-01-05,2026-12-18,15230
+World markets/Hang Seng.csv,Hong Kong Hang Seng,price,daily,Yahoo Finance,^HSI,1986-12-31,2026-12-18,9865
+World markets/VIX.csv,US volatility (fear) index,price,daily,Yahoo Finance,^VIX,1990-01-02,2026-12-18,9313
+World markets/US 10-year yield (Yahoo).csv,US 10-year Treasury yield x10,price,daily,Yahoo Finance,^TNX,1962-01-02,2026-12-18,16230
+World markets/US dollar index.csv,US dollar against major currencies,price,daily,Yahoo Finance,DX-Y.NYB,1971-01-04,2026-12-18,14210
+Commodities/Brent crude oil.csv,"Brent crude oil futures, $ a barrel",price,daily,Yahoo Finance,BZ=F,2007-07-30,2026-12-18,4828
+Commodities/WTI crude oil.csv,"US crude oil futures, $ a barrel",price,daily,Yahoo Finance,CL=F,2000-08-23,2026-12-18,6610
+Commodities/Natural gas.csv,US natural gas futures,price,daily,Yahoo Finance,NG=F,2000-08-30,2026-12-18,6607
+Commodities/Gold.csv,"Gold futures, $ an ounce",price,daily,Yahoo Finance,GC=F,2000-08-30,2026-12-18,6602
+Commodities/Silver.csv,"Silver futures, $ an ounce",price,daily,Yahoo Finance,SI=F,2000-08-30,2026-12-18,6603
+Commodities/Copper.csv,"Copper futures, $ a pound",price,daily,Yahoo Finance,HG=F,2000-08-30,2026-12-18,6606
+Indexes and currencies/Euro to dollar.csv,Euro to US dollar,price,daily,Yahoo Finance,EURUSD=X,2003-12-01,2026-12-19,5982
+Indexes and currencies/Pound to yen.csv,Pound to Japanese yen,price,daily,Yahoo Finance,GBPJPY=X,2003-12-01,2026-12-18,5997
+Commodities/Bitcoin.csv,Bitcoin in US dollars,price,daily,Yahoo Finance,BTC-USD,2014-09-17,2026-12-19,4477
+UK economy/Bank of England rates.csv,"Bank of England: base rate, SONIA, gilt yields, mortgage rates and approvals, sterling index, $ and EUR per pound",see column names,monthly,fetched through a browser; ask Claude to refresh,,1975-01,2026-11,623
+UK economy/US rates and OECD confidence.csv,"St Louis Fed (FRED): US interest rates and yields, UK consumer/business confidence (OECD), UK house prices (BIS), UK 10yr yield (OECD)",see column names,monthly,fetched through a browser; ask Claude to refresh,,1953-04,2026-11,884
