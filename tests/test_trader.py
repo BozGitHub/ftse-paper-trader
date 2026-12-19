@@ -23,7 +23,8 @@ def md():
 def test_universe_is_complete():
     assert len(UNI) == 100
     assert len({r["yahoo"] for r in UNI}) == 100
-    assert all(r["industry"] != "Unclassified" for r in UNI)
+    # new joiners can lack a sector on Wikipedia; they're kept as "Unclassified"
+    assert sum(r["industry"] == "Unclassified" for r in UNI) <= 3
     assert UMAP["BT-A.L"]["epic"] == "BT.A"
 
 

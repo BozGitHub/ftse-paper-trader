@@ -67,6 +67,19 @@ SIZE = {
     "Blend risers, 15 shares, £20k pot": {"weights": _BLEND, "cfg": {"top_n": 15, "keep_rank": 35, "max_per_sector": 3, "starting_cash_gbp": 20000}},
 }
 
+# Current rules vs fewer trades, for the long (multi-period) test.
+_LOW = {"take_profit_pct": 0, "stop_loss_pct": 0.20, "keep_rank": 20}
+LONG = {
+    "100": {
+        "A current rules": {"weights": WEIGHTINGS["Current mix"]["weights"]},
+        "A fewer trades": {"weights": WEIGHTINGS["Current mix"]["weights"], "cfg": _LOW},
+    },
+    "350": {
+        "B current rules": {"weights": _BLEND, "cfg": {"spread_pct": 0.002}},
+        "B fewer trades": {"weights": _BLEND, "cfg": {**_LOW, "spread_pct": 0.002}},
+    },
+}
+
 SETS = {"weightings": WEIGHTINGS, "holding": HOLDING, "movers": MOVERS, "size": SIZE}
 
 
@@ -82,8 +95,8 @@ def combine(f: pd.DataFrame, spec: dict) -> pd.DataFrame:
 
 
 def run(p: Paths, synthetic: bool, days: int, which: str = "holding", index: str = "100",
-        spread: float | None = None) -> dict:
-    variants = SETS[which]
+        spread: float | None = None, start: str | None = None, end: str | None = None) -> dict:
+    variants = LONG[index] if which == "long" else SETS[which]
     cfg = json.loads(p.config.read_text())
     if spread is not None:
         cfg["spread_pct"] = spread
@@ -91,13 +104,15 @@ def run(p: Paths, synthetic: bool, days: int, which: str = "holding", index: str
     uni = universe.load(p.data / fname)
     umap = {r["yahoo"]: r for r in uni}
     md = (data.synthetic(list(umap), days=days + 300) if synthetic
-          else data.download(list(umap), p.data, period="4y", index_symbol=index_symbol))
+          else data.download(list(umap), p.data, period="max" if start else "4y", index_symbol=index_symbol))
     ind = factors.indicators(md)
     dates = md.dates[-days:]
+    if start:
+        dates = md.dates[(md.dates >= pd.Timestamp(start)) & (md.dates <= pd.Timestamp(end or "2100-01-01"))]
 
     daily = {}
     for d in dates:
-        q = data.quality_check(md, d, list(umap), cfg["min_valid_tickers_pct"])
+        q = data.quality_check(md, d, list(umap), cfg["min_valid_tickers_pct"], listed_only=bool(start))
         if q["ok"]:
             daily[d] = factors.score_day(md, ind, d, q["valid"], {}, cfg["weights"], use_fundamentals=False)
 
@@ -169,7 +184,7 @@ def run(p: Paths, synthetic: bool, days: int, which: str = "holding", index: str
         "dates": [d.strftime("%Y-%m-%d") for d in dates], "variants": results, "factor_ic": fac,
     }
     out["set"], out["index"], out["members"], out["spread_pct"] = which, index, len(umap), cfg["spread_pct"]
-    suffix = "" if index == "100" else f"_{index}"
+    suffix = ("" if index == "100" else f"_{index}") + (f"_{start[:4]}" if start else "")
     (p.data / f"experiments_{which}{suffix}.json").write_text(json.dumps(_clean(out), allow_nan=False, default=str))
     return out
 
@@ -178,12 +193,14 @@ def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--synthetic", action="store_true")
     ap.add_argument("--days", type=int, default=500)
-    ap.add_argument("--set", default="holding", choices=list(SETS))
+    ap.add_argument("--set", default="holding", choices=list(SETS) + ["long"])
+    ap.add_argument("--start")
+    ap.add_argument("--end")
     ap.add_argument("--index", default="100", choices=list(universe.INDEXES))
     ap.add_argument("--spread", type=float, default=None, help="override the spread cost, e.g. 0.003")
     ap.add_argument("--root", default=str(ROOT))
     a = ap.parse_args(argv)
-    run(Paths(Path(a.root)), a.synthetic, a.days, a.set, a.index, a.spread)
+    run(Paths(Path(a.root)), a.synthetic, a.days, a.set, a.index, a.spread, a.start, a.end)
 
 
 if __name__ == "__main__":

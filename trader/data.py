@@ -144,7 +144,7 @@ def download(symbols: list[str], data_dir: Path, period: str = "2y", index_symbo
 
 # --------------------------------------------------------------- quality ---
 
-def quality_check(md: MarketData, date, symbols: list[str], min_pct: float) -> dict:
+def quality_check(md: MarketData, date, symbols: list[str], min_pct: float, listed_only: bool = False) -> dict:
     """Decide which shares have trustworthy data for `date`, and whether the whole
     day is usable. A day that fails is not traded (fail closed)."""
     d = pd.Timestamp(date)
@@ -173,10 +173,15 @@ def quality_check(md: MarketData, date, symbols: list[str], min_pct: float) -> d
             continue
         valid.append(sym)
 
-    share = len(valid) / max(1, len(symbols))
+    denom = len(symbols)
+    if listed_only:
+        # For long back-tests: only count shares that were actually trading then.
+        recent = md.close.loc[:d].tail(10)
+        denom = int(recent.reindex(columns=[s for s in symbols if s in md.close.columns]).notna().any().sum())
+    share = len(valid) / max(1, denom)
     ok = share >= min_pct
     if not ok:
-        problems.insert(0, f"Only {len(valid)} of {len(symbols)} shares had good data (need {min_pct:.0%}).")
+        problems.insert(0, f"Only {len(valid)} of {denom} shares had good data (need {min_pct:.0%}).")
     return {"ok": ok, "valid": valid, "problems": problems, "fatal": not ok}
 
 
