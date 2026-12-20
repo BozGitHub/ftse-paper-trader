@@ -1,0 +1,356 @@
+file,yahoo,name,index,sector,currency,first_date,last_date,days
+Indexes and currencies/Euro to pound (daily).csv,EURGBP=X,Euro to pound (daily),Currency,,,1999-01-04,2026-12-20,7282
+Indexes and currencies/Pound to US dollar (daily).csv,GBPUSD=X,Pound to US dollar (daily),Currency,,,2003-12-01,2026-12-19,5994
+Shares/FTSE 100/III.csv,III.L,3i,FTSE 100,Investment Banking and Brokerage Services,GBp,1994-07-18,2026-12-18,8289
+Shares/FTSE 100/ABDN.csv,ABDN.L,Aberdeen Group,FTSE 100,Investment Banking and Brokerage Services,GBp,2006-07-10,2026-12-18,5169
+Shares/FTSE 100/ADM.csv,ADM.L,Admiral Group,FTSE 100,Non-life Insurance,GBp,2004-09-23,2026-12-18,5631
+Shares/FTSE 100/AAF.csv,AAF.L,Airtel Africa,FTSE 100,Telecommunications Service Providers,GBp,2019-06-28,2026-12-18,1891
+Shares/FTSE 100/AMC.csv,AMC.L,Airtel Mobile Commerce,FTSE 100,Unclassified,GBp,2026-10-13,2026-12-18,49
+Shares/FTSE 100/ALW.csv,ALW.L,Alliance Witan,FTSE 100,Closed End Investments,GBp,1969-12-31,2026-12-18,14692
+Shares/FTSE 100/AAL.csv,AAL.L,Anglo American plc,FTSE 100,Industrial Metals and Mining,GBp,1999-05-24,2026-12-18,7024
+Shares/FTSE 100/ANTO.csv,ANTO.L,Antofagasta plc,FTSE 100,Industrial Metals and Mining,GBp,1988-07-01,2026-12-18,9865
+Shares/FTSE 100/ABF.csv,ABF.L,Associated British Foods,FTSE 100,Food Producers,GBp,1988-07-01,2026-12-18,9865
+Shares/FTSE 100/AZN.csv,AZN.L,AstraZeneca,FTSE 100,Pharmaceuticals and Biotechnology,GBp,1993-05-21,2026-12-18,8590
+Shares/FTSE 100/AUTO.csv,AUTO.L,Autotrader Group,FTSE 100,Software and Computer Services,GBp,2015-03-19,2026-12-18,2971
+Shares/FTSE 100/AV.csv,AV.L,Aviva,FTSE 100,Life Insurance,GBp,1988-07-01,2026-12-18,9865
+Shares/FTSE 100/BA.csv,BA.L,BAE Systems,FTSE 100,Aerospace and Defense,GBp,1988-07-01,2026-12-18,9865
+Shares/FTSE 100/BP.csv,BP.L,BP,FTSE 100,Non-Renewable Energy,GBp,1988-07-01,2026-12-18,9864
+Shares/FTSE 100/BT-A.csv,BT-A.L,BT Group,FTSE 100,Telecommunications Service Providers,GBp,1988-07-01,2026-12-18,9865
+Shares/FTSE 100/BAB.csv,BAB.L,Babcock International,FTSE 100,Aerospace and Defense,GBp,1989-08-11,2026-12-18,9575
+Shares/FTSE 100/BBY.csv,BBY.L,Balfour Beatty,FTSE 100,Construction and Materials,GBp,1988-07-01,2026-12-18,9865
+Shares/FTSE 100/BARC.csv,BARC.L,Barclays,FTSE 100,Banks,GBp,1988-07-01,2026-12-18,9864
+Shares/FTSE 100/BTRW.csv,BTRW.L,Barratt Redrow,FTSE 100,Household Goods and Home Construction,GBp,1988-07-01,2026-12-18,9865
+Shares/FTSE 100/BATS.csv,BATS.L,British American Tobacco,FTSE 100,Tobacco,GBp,1995-01-03,2026-12-18,8168
+Shares/FTSE 100/BLND.csv,BLND.L,British Land,FTSE 100,Real Estate Investment Trusts,GBp,1988-07-01,2026-12-18,9865
+Shares/FTSE 100/BNZL.csv,BNZL.L,Bunzl,FTSE 100,General Industrials,GBp,1988-07-01,2026-12-18,9865
+Shares/FTSE 100/BRBY.csv,BRBY.L,Burberry Group,FTSE 100,Personal Goods,GBp,2002-07-12,2026-12-18,6205
+Shares/FTSE 100/CNA.csv,CNA.L,Centrica,FTSE 100,"Gas, Water and Multi-utilities",GBp,1997-02-17,2026-12-18,7614
+Shares/FTSE 100/CCEP.csv,CCEP.L,Coca-Cola Europacific Partners,FTSE 100,Beverages,GBp,2019-03-28,2026-12-18,1953
+Shares/FTSE 100/CCH.csv,CCH.L,Coca-Cola HBC,FTSE 100,Beverages,GBp,2013-04-29,2026-12-18,3450
+Shares/FTSE 100/CPG.csv,CPG.L,Compass Group,FTSE 100,Consumer Services,USD,2000-01-04,2026-12-18,6863
+Shares/FTSE 100/CCC.csv,CCC.L,Computacenter,FTSE 100,Software and Computer Services,GBp,1998-05-21,2026-12-18,7286
+Shares/FTSE 100/CTEC.csv,CTEC.L,Convatec,FTSE 100,Medical Equipment and Services,GBp,2016-10-26,2026-12-18,2564
+Shares/FTSE 100/CRDA.csv,CRDA.L,Croda International,FTSE 100,Chemicals,GBp,1988-07-01,2026-12-18,9864
+Shares/FTSE 100/DCC.csv,DCC.L,DCC Energy,FTSE 100,Industrial Support Services,GBp,2000-01-04,2026-12-18,6863
+Shares/FTSE 100/DGE.csv,DGE.L,Diageo,FTSE 100,Beverages,GBp,1988-05-03,2026-12-18,9907
+Shares/FTSE 100/DPLM.csv,DPLM.L,Diploma,FTSE 100,Industrial Support Services,GBp,1988-07-01,2026-12-18,9865
+Shares/FTSE 100/EZJ.csv,EZJ.L,EasyJet,FTSE 100,Travel and Leisure,GBp,2000-11-15,2026-12-18,6637
+Shares/FTSE 100/EDV.csv,EDV.L,Endeavour Mining,FTSE 100,Precious Metals and Mining,GBp,2018-01-30,2026-12-18,2247
+Shares/FTSE 100/EXPN.csv,EXPN.L,Experian,FTSE 100,Industrial Support Services,GBp,2006-10-09,2026-12-18,5104
+Shares/FTSE 100/FCIT.csv,FCIT.L,F & C Investment Trust,FTSE 100,Closed End Investments,GBp,1968-12-31,2026-12-18,14953
+Shares/FTSE 100/FRES.csv,FRES.L,Fresnillo plc,FTSE 100,Precious Metals and Mining,GBp,2008-05-09,2026-12-18,4705
+Shares/FTSE 100/GSK.csv,GSK.L,GSK plc,FTSE 100,Pharmaceuticals and Biotechnology,GBp,1988-07-01,2026-12-18,9865
+Shares/FTSE 100/GAW.csv,GAW.L,Games Workshop,FTSE 100,Leisure Goods,GBp,1994-09-30,2026-12-18,8235
+Shares/FTSE 100/GLEN.csv,GLEN.L,Glencore,FTSE 100,Industrial Metals and Mining,GBp,2011-05-19,2026-12-18,3937
+Shares/FTSE 100/HSBA.csv,HSBA.L,HSBC,FTSE 100,Banks,GBp,1988-07-05,2026-12-18,9862
+Shares/FTSE 100/HLN.csv,HLN.L,Haleon,FTSE 100,Pharmaceuticals and Biotechnology,GBp,2022-07-18,2026-12-18,1120
+Shares/FTSE 100/HLMA.csv,HLMA.L,Halma plc,FTSE 100,Electronic and Electrical Equipment,GBp,1988-07-01,2026-12-18,9865
+Shares/FTSE 100/HSX.csv,HSX.L,Hiscox,FTSE 100,Non-life Insurance,GBp,2000-01-04,2026-12-18,6863
+Shares/FTSE 100/HWDN.csv,HWDN.L,Howdens Joinery,FTSE 100,Retailers,GBp,1992-07-16,2026-12-18,8811
+Shares/FTSE 100/ICG.csv,ICG.L,ICG,FTSE 100,Investment Banking and Brokerage Services,GBp,1994-05-25,2026-12-18,8327
+Shares/FTSE 100/IHG.csv,IHG.L,IHG Hotels & Resorts,FTSE 100,Travel and Leisure,USD,2003-03-31,2026-12-18,6019
+Shares/FTSE 100/IMI.csv,IMI.L,IMI,FTSE 100,Electronic and Electrical Equipment,GBp,1988-07-01,2026-12-18,9865
+Shares/FTSE 100/IMB.csv,IMB.L,Imperial Brands,FTSE 100,Tobacco,GBp,1996-10-01,2026-12-18,7712
+Shares/FTSE 100/INF.csv,INF.L,Informa,FTSE 100,Media,GBp,1998-12-22,2026-12-18,7133
+Shares/FTSE 100/IAG.csv,IAG.L,International Airlines Group,FTSE 100,Travel and Leisure,GBp,2003-01-02,2026-12-18,6076
+Shares/FTSE 100/ITRK.csv,ITRK.L,Intertek,FTSE 100,Industrial Support Services,GBp,2002-05-24,2026-12-18,6240
+Shares/FTSE 100/INVP.csv,INVP.L,Investec,FTSE 100,Banks,GBp,2002-07-22,2026-12-18,6199
+Shares/FTSE 100/ITH.csv,ITH.L,Ithaca Energy,FTSE 100,Non-Renewable Energy,GBp,2022-11-09,2026-12-18,1040
+Shares/FTSE 100/JD.csv,JD.L,JD Sports,FTSE 100,Retailers,GBp,1996-10-22,2026-12-18,7698
+Shares/FTSE 100/KGF.csv,KGF.L,Kingfisher plc,FTSE 100,Retailers,GBp,1988-07-01,2026-12-18,9865
+Shares/FTSE 100/LAND.csv,LAND.L,Land Securities,FTSE 100,Real Estate Investment Trusts,GBp,1988-07-01,2026-12-18,9865
+Shares/FTSE 100/LGEN.csv,LGEN.L,Legal & General,FTSE 100,Life Insurance,GBp,1988-07-01,2026-12-18,9865
+Shares/FTSE 100/BGEO.csv,BGEO.L,Lion Finance Group,FTSE 100,Banks,GBp,2006-11-24,2026-12-18,4808
+Shares/FTSE 100/LLOY.csv,LLOY.L,Lloyds Banking Group,FTSE 100,Banks,GBp,1995-12-28,2026-12-18,7911
+Shares/FTSE 100/LSEG.csv,LSEG.L,London Stock Exchange Group,FTSE 100,Finance and Credit Services,GBp,2001-07-20,2026-12-18,6460
+Shares/FTSE 100/LMP.csv,LMP.L,LondonMetric Property,FTSE 100,Real Estate Investment Trusts,GBp,2007-11-07,2026-12-18,4831
+Shares/FTSE 100/MNG.csv,MNG.L,M&G,FTSE 100,Investment Banking and Brokerage Services,GBp,2019-10-21,2026-12-18,1811
+Shares/FTSE 100/MKS.csv,MKS.L,Marks & Spencer,FTSE 100,"Personal Care, Drug and Grocery Stores",GBp,1988-07-01,2026-12-18,9865
+Shares/FTSE 100/MRO.csv,MRO.L,Melrose Industries,FTSE 100,Aerospace and Defense,GBp,2003-10-28,2026-12-18,5868
+Shares/FTSE 100/MTLN.csv,MTLN.L,Metlen Energy & Metals,FTSE 100,"Gas, Water and Multi-utilities",EUR,2025-08-04,2026-12-18,351
+Shares/FTSE 100/NWG.csv,NWG.L,NatWest Group,FTSE 100,Banks,GBp,1988-07-01,2026-12-18,9865
+Shares/FTSE 100/NG.csv,NG.L,National Grid plc,FTSE 100,"Gas, Water and Multi-utilities",GBp,1995-12-11,2026-12-18,7924
+Shares/FTSE 100/NXT.csv,NXT.L,Next plc,FTSE 100,Retailers,GBp,1988-07-01,2026-12-18,9865
+Shares/FTSE 100/PSON.csv,PSON.L,Pearson plc,FTSE 100,Media,GBp,1988-07-01,2026-12-18,9865
+Shares/FTSE 100/PSH.csv,PSH.L,Pershing Square Holdings,FTSE 100,Closed End Investments,GBp,2017-03-10,2026-12-18,2471
+Shares/FTSE 100/PCT.csv,PCT.L,Polar Capital Technology Trust,FTSE 100,Closed End Investments,GBp,1996-12-16,2026-12-18,7659
+Shares/FTSE 100/PRU.csv,PRU.L,Prudential plc,FTSE 100,Life Insurance,GBp,1988-07-01,2026-12-18,9865
+Shares/FTSE 100/REL.csv,REL.L,RELX,FTSE 100,Software and Computer Services,GBp,1988-07-01,2026-12-18,9865
+Shares/FTSE 100/RKT.csv,RKT.L,Reckitt,FTSE 100,"Personal Care, Drug and Grocery Stores",GBp,1988-07-01,2026-12-18,9865
+Shares/FTSE 100/RTO.csv,RTO.L,Rentokil Initial,FTSE 100,Industrial Support Services,GBp,1988-07-01,2026-12-18,9865
+Shares/FTSE 100/RIO.csv,RIO.L,Rio Tinto,FTSE 100,Industrial Metals and Mining,GBp,1988-07-01,2026-12-18,9864
+Shares/FTSE 100/RR.csv,RR.L,Rolls-Royce Holdings,FTSE 100,Aerospace and Defense,GBp,1988-07-01,2026-12-18,9864
+Shares/FTSE 100/SSE.csv,SSE.L,SSE plc,FTSE 100,Electricity,GBp,1991-06-17,2026-12-18,9094
+Shares/FTSE 100/SGE.csv,SGE.L,Sage Group,FTSE 100,Software and Computer Services,GBp,1989-12-13,2026-12-18,9487
+Shares/FTSE 100/SBRY.csv,SBRY.L,Sainsbury's,FTSE 100,"Personal Care, Drug and Grocery Stores",GBp,1988-07-01,2026-12-18,9865
+Shares/FTSE 100/SMT.csv,SMT.L,Scottish Mortgage Investment Trust,FTSE 100,Closed End Investments,GBp,1968-12-31,2026-12-18,14953
+Shares/FTSE 100/SGRO.csv,SGRO.L,Segro,FTSE 100,Real Estate Investment Trusts,GBp,1988-07-01,2026-12-18,9865
+Shares/FTSE 100/SVT.csv,SVT.L,Severn Trent,FTSE 100,"Gas, Water and Multi-utilities",GBp,1989-12-11,2026-12-18,9489
+Shares/FTSE 100/SHEL.csv,SHEL.L,Shell plc,FTSE 100,Non-Renewable Energy,GBp,1996-08-29,2026-12-18,7736
+Shares/FTSE 100/SN.csv,SN.L,Smith & Nephew,FTSE 100,Medical Equipment and Services,GBp,1988-07-01,2026-12-18,9864
+Shares/FTSE 100/SMIN.csv,SMIN.L,Smiths Group,FTSE 100,General Industrials,GBp,1988-07-01,2026-12-18,9865
+Shares/FTSE 100/SPX.csv,SPX.L,Spirax Group,FTSE 100,Industrial Engineering,GBp,1988-07-01,2026-12-18,9865
+Shares/FTSE 100/STJ.csv,STJ.L,St. James's Place,FTSE 100,Investment Banking and Brokerage Services,GBp,1990-08-28,2026-12-18,9303
+Shares/FTSE 100/STAN.csv,STAN.L,Standard Chartered,FTSE 100,Banks,GBp,1988-07-01,2026-12-18,9865
+Shares/FTSE 100/SDLF.csv,SDLF.L,Standard Life,FTSE 100,Life Insurance,GBp,2009-11-17,2026-12-18,4318
+Shares/FTSE 100/TSCO.csv,TSCO.L,Tesco,FTSE 100,"Personal Care, Drug and Grocery Stores",GBp,1988-07-01,2026-12-18,9865
+Shares/FTSE 100/BBOX.csv,BBOX.L,Tritax Big Box REIT,FTSE 100,Real Estate Investment Trusts,GBp,2013-12-09,2026-12-18,3293
+Shares/FTSE 100/ULVR.csv,ULVR.L,Unilever,FTSE 100,"Personal Care, Drug and Grocery Stores",GBp,1988-07-01,2026-12-18,9865
+Shares/FTSE 100/UU.csv,UU.L,United Utilities,FTSE 100,"Gas, Water and Multi-utilities",GBp,1989-12-11,2026-12-18,9489
+Shares/FTSE 100/VOD.csv,VOD.L,Vodafone Group,FTSE 100,Telecommunications Service Providers,GBp,1988-10-25,2026-12-18,9782
+Shares/FTSE 100/WPP.csv,WPP.L,WPP,FTSE 100,Media,GBp,1995-03-24,2026-12-18,8108
+Shares/FTSE 100/WEIR.csv,WEIR.L,Weir,FTSE 100,Industrial Engineering,GBp,1988-07-01,2026-12-18,9865
+Shares/FTSE 100/WTB.csv,WTB.L,Whitbread,FTSE 100,Travel and Leisure,GBp,1988-07-01,2026-12-18,9865
+Shares/FTSE 250/3IN.csv,3IN.L,3i Infrastructure,FTSE 250,Financial Services,GBp,2007-03-08,2026-12-18,5000
+Shares/FTSE 250/FOUR.csv,FOUR.L,4imprint,FTSE 250,Media,GBp,1988-07-01,2026-12-18,9865
+Shares/FTSE 250/BAG.csv,BAG.L,A.G. Barr,FTSE 250,Beverages,GBp,1988-07-01,2026-12-18,9865
+Shares/FTSE 250/AEP.csv,AEP.L,AEP Plantations,FTSE 250,Food Producers,GBp,1988-07-01,2026-12-18,9865
+Shares/FTSE 250/AJB.csv,AJB.L,AJ Bell,FTSE 250,Financial Services,GBp,2018-12-07,2026-12-18,2029
+Shares/FTSE 250/AO.csv,AO.L,AO World,FTSE 250,Retail,GBp,2014-05-07,2026-12-18,3192
+Shares/FTSE 250/ASC.csv,ASC.L,ASOS,FTSE 250,Retailers,GBp,2001-10-03,2026-12-18,6407
+Shares/FTSE 250/AGT.csv,AGT.L,AVI Global Trust,FTSE 250,Investment Trusts,GBp,1978-03-31,2026-12-18,12540
+Shares/FTSE 250/AAS.csv,AAS.L,Aberdeen Asia Focus,FTSE 250,Investment Trusts,GBp,1995-10-18,2026-12-18,7962
+Shares/FTSE 250/ASL.csv,ASL.L,Aberforth Smaller Companies Trust,FTSE 250,Investment Trusts,GBp,1990-12-07,2026-12-18,9230
+Shares/FTSE 250/ALFA.csv,ALFA.L,Alfa Financial Software,FTSE 250,Software and Computer Services,GBp,2017-05-26,2026-12-18,2419
+Shares/FTSE 250/ATT.csv,ATT.L,Allianz Technology Trust,FTSE 250,Investment Trusts,GBp,1995-12-01,2026-12-18,7930
+Shares/FTSE 250/AMRQ.csv,AMRQ.L,Amaroq,FTSE 250,Industrial Metals and Mining,GBp,2020-07-31,2026-12-18,1614
+Shares/FTSE 250/APN.csv,APN.L,Applied Nutrition,FTSE 250,Food Producers,GBp,2024-10-24,2026-12-18,546
+Shares/FTSE 250/ASHM.csv,ASHM.L,Ashmore Group,FTSE 250,Financial Services,GBp,2006-10-12,2026-12-18,5102
+Shares/FTSE 250/AIE.csv,AIE.L,Ashoka India Equity Investment Trust,FTSE 250,Investment Trusts,GBp,2018-07-06,2026-12-18,2138
+Shares/FTSE 250/ATYM.csv,ATYM.L,Atalaya Mining,FTSE 250,Industrial Metals and Mining,GBp,2005-05-09,2026-12-18,5469
+Shares/FTSE 250/ATG.csv,ATG.L,Auction Technology Group,FTSE 250,Software and Computer Services,GBp,2021-02-23,2026-12-18,1471
+Shares/FTSE 250/AVON.csv,AVON.L,Avon Technologies,FTSE 250,Industrial Goods and Services,GBp,1988-07-01,2026-12-18,9865
+Shares/FTSE 250/BME.csv,BME.L,B&M,FTSE 250,Retailers,GBp,2014-06-12,2026-12-18,3166
+Shares/FTSE 250/BHMG.csv,BHMG.L,BH Macro,FTSE 250,Hedge Funds,GBp,2007-03-09,2026-12-18,4999
+Shares/FTSE 250/BGFD.csv,BGFD.L,Baillie Gifford Japan Trust,FTSE 250,Investment Trusts,GBp,1981-12-31,2026-12-18,11561
+Shares/FTSE 250/USA.csv,USA.L,Baillie Gifford US Growth Trust,FTSE 250,Investment Trusts,GBp,2018-03-23,2026-12-18,2209
+Shares/FTSE 250/BCG.csv,BCG.L,Baltic Classifieds,FTSE 250,Consumer Digital Services,EUR,2021-06-30,2026-12-18,1384
+Shares/FTSE 250/BNKR.csv,BNKR.L,Bankers Investment Trust,FTSE 250,Investment Trusts,GBp,1968-12-31,2026-12-18,14953
+Shares/FTSE 250/BWY.csv,BWY.L,Bellway,FTSE 250,Home Construction,GBp,1988-07-01,2026-12-18,9865
+Shares/FTSE 250/BKG.csv,BKG.L,Berkeley Group Holdings,FTSE 250,Household goods & home construction,GBp,1988-07-01,2026-12-18,9865
+Shares/FTSE 250/BYG.csv,BYG.L,Big Yellow Group,FTSE 250,Real Estate Investment Trusts,GBp,2000-05-08,2026-12-18,6774
+Shares/FTSE 250/BPCR.csv,BPCR.L,Biopharma Credit,FTSE 250,Investment Trusts,USD,2017-03-27,2026-12-18,2460
+Shares/FTSE 250/BRGE.csv,BRGE.L,BlackRock Greater Europe Investment Trust,FTSE 250,Investment Trusts,GBp,2004-09-20,2026-12-18,5634
+Shares/FTSE 250/BRSC.csv,BRSC.L,BlackRock Smaller Companies Trust,FTSE 250,Investment Trusts,GBp,1973-03-23,2026-12-18,13850
+Shares/FTSE 250/BRWM.csv,BRWM.L,BlackRock World Mining Trust,FTSE 250,Investment Trusts,GBp,1993-12-15,2026-12-18,8442
+Shares/FTSE 250/BMY.csv,BMY.L,Bloomsbury Publishing,FTSE 250,Media,GBp,1994-06-27,2026-12-18,8304
+Shares/FTSE 250/BOY.csv,BOY.L,Bodycote,FTSE 250,Industrial Engineering,GBp,1988-07-01,2026-12-18,9865
+Shares/FTSE 250/BREE.csv,BREE.L,Breedon Group,FTSE 250,Construction & Materials,GBp,2008-06-12,2026-12-18,4682
+Shares/FTSE 250/BPT.csv,BPT.L,Bridgepoint Group,FTSE 250,Financial Services,GBp,2021-07-21,2026-12-18,1369
+Shares/FTSE 250/BUT.csv,BUT.L,Brunner Investment Trust,FTSE 250,Investment Trusts,GBp,1967-12-29,2026-12-18,15215
+Shares/FTSE 250/BYIT.csv,BYIT.L,Bytes Technology Group,FTSE 250,Aerospace & Defence,GBp,2020-12-11,2026-12-18,1519
+Shares/FTSE 250/CMCX.csv,CMCX.L,CMC Markets,FTSE 250,Financial Services,GBp,2016-02-05,2026-12-18,2748
+Shares/FTSE 250/CVSG.csv,CVSG.L,CVS Group,FTSE 250,Health Care,GBp,2007-10-10,2026-12-18,4851
+Shares/FTSE 250/CLDN.csv,CLDN.L,Caledonia Investments,FTSE 250,Investment Trusts,GBp,1972-09-29,2026-12-18,13975
+Shares/FTSE 250/CGT.csv,CGT.L,Capital Gearing Trust,FTSE 250,Investment Trusts,GBp,1973-02-28,2026-12-18,13867
+Shares/FTSE 250/CWR.csv,CWR.L,Ceres Power,FTSE 250,Alternative Energy,GBp,2004-11-25,2026-12-18,5586
+Shares/FTSE 250/CHG.csv,CHG.L,Chemring Group,FTSE 250,Aerospace & Defence,GBp,1988-07-01,2026-12-18,9865
+Shares/FTSE 250/CSN.csv,CSN.L,Chesnara,FTSE 250,Life Insurance,GBp,2004-05-20,2026-12-18,5721
+Shares/FTSE 250/CTY.csv,CTY.L,City of London Investment Trust,FTSE 250,Investment Trusts,GBp,1967-12-29,2026-12-18,15215
+Shares/FTSE 250/CKN.csv,CKN.L,Clarkson,FTSE 250,Industrial Transportation,GBp,1988-07-01,2026-12-18,9865
+Shares/FTSE 250/CBG.csv,CBG.L,Close Brothers Group,FTSE 250,Financial Services,GBp,1988-07-01,2026-12-18,9864
+Shares/FTSE 250/COA.csv,COA.L,Coats Group,FTSE 250,Consumer Staples,GBp,1988-07-01,2026-12-18,9865
+Shares/FTSE 250/CORD.csv,CORD.L,Cordiant Digital Infrastructure,FTSE 250,Investment Trusts,GBp,2021-02-16,2026-12-18,1476
+Shares/FTSE 250/COST.csv,COST.L,Costain Group,FTSE 250,Engineering and Construction,GBp,1988-07-01,2026-12-18,9865
+Shares/FTSE 250/CWK.csv,CWK.L,Cranswick,FTSE 250,Food Producers,GBp,1988-07-01,2026-12-18,9865
+Shares/FTSE 250/CURY.csv,CURY.L,Currys,FTSE 250,Retailers,GBp,2009-10-01,2026-12-18,4351
+Shares/FTSE 250/DLN.csv,DLN.L,Derwent London,FTSE 250,Real Estate Investment Trusts,GBp,1988-07-01,2026-12-18,9865
+Shares/FTSE 250/DOM.csv,DOM.L,Domino's Pizza,FTSE 250,Travel & Leisure,GBp,1999-11-24,2026-12-18,6892
+Shares/FTSE 250/DOCS.csv,DOCS.L,Dr. Martens,FTSE 250,Retailers,GBp,2021-01-29,2026-12-18,1488
+Shares/FTSE 250/DRX.csv,DRX.L,Drax Group,FTSE 250,Electricity,GBp,2005-12-15,2026-12-18,5311
+Shares/FTSE 250/DNLM.csv,DNLM.L,Dunelm Group,FTSE 250,Retailers,GBp,2006-10-19,2026-12-18,5097
+Shares/FTSE 250/EDIN.csv,EDIN.L,Edinburgh Investment Trust,FTSE 250,Investment Trusts,GBp,1967-12-29,2026-12-18,15215
+Shares/FTSE 250/EWI.csv,EWI.L,Edinburgh Worldwide Investment Trust,FTSE 250,Investment Trusts,GBp,1972-09-29,2026-12-18,13975
+Shares/FTSE 250/ELM.csv,ELM.L,Elementis,FTSE 250,Chemicals,GBp,1988-07-01,2026-12-18,9865
+Shares/FTSE 250/ENQ.csv,ENQ.L,EnQuest,FTSE 250,Oil & Gas Producers,GBp,2010-04-06,2026-12-18,4223
+Shares/FTSE 250/ENOG.csv,ENOG.L,Energean,FTSE 250,Oil & Gas Producers,GBp,2018-03-16,2026-12-18,2214
+Shares/FTSE 250/ENT.csv,ENT.L,Entain,FTSE 250,Travel & leisure,GBp,2004-12-21,2026-12-18,5568
+Shares/FTSE 250/ESCT.csv,ESCT.L,European Smaller Companies Trust,FTSE 250,Investment Trusts,GBp,1990-09-03,2026-12-18,9299
+Shares/FTSE 250/EWG.csv,EWG.L,Eurowag,FTSE 250,Financial Services,GBp,2021-10-08,2026-12-18,1313
+Shares/FTSE 250/FCSS.csv,FCSS.L,Fidelity China Special Situations,FTSE 250,Investment Trusts,GBp,2010-04-19,2026-12-18,4214
+Shares/FTSE 250/FEML.csv,FEML.L,Fidelity Emerging Markets,FTSE 250,Investment Trusts,GBp,1989-07-06,2026-12-18,9601
+Shares/FTSE 250/FEV.csv,FEV.L,Fidelity European Trust,FTSE 250,Investment Trusts,GBp,1991-11-01,2026-12-18,8995
+Shares/FTSE 250/FSV.csv,FSV.L,Fidelity Special Values,FTSE 250,Investment Trusts,GBp,1994-11-17,2026-12-18,8201
+Shares/FTSE 250/FGT.csv,FGT.L,Finsbury Growth & Income Trust,FTSE 250,Equity Investments,GBp,1969-12-31,2026-12-18,14692
+Shares/FTSE 250/FGP.csv,FGP.L,FirstGroup,FTSE 250,Travel & Leisure,GBp,1995-06-19,2026-12-18,8049
+Shares/FTSE 250/FGEN.csv,FGEN.L,Foresight Environmental Infrastructure,FTSE 250,Investment Trusts,GBp,2014-03-31,2026-12-18,3216
+Shares/FTSE 250/FSG.csv,FSG.L,Foresight Group,FTSE 250,Investment Banking and Brokerage Services,GBp,2021-02-04,2026-12-18,1484
+Shares/FTSE 250/FRAS.csv,FRAS.L,Frasers Group,FTSE 250,Retailers,GBp,2002-07-31,2026-12-18,6192
+Shares/FTSE 250/FCH.csv,FCH.L,Funding Circle,FTSE 250,Financial Services,GBp,2018-10-02,2026-12-18,2077
+Shares/FTSE 250/GCP.csv,GCP.L,GCP Infrastructure Investments,FTSE 250,General Financial,GBp,2010-07-22,2026-12-18,4148
+Shares/FTSE 250/GFRD.csv,GFRD.L,Galliford Try,FTSE 250,Construction,GBp,1988-07-01,2026-12-18,9865
+Shares/FTSE 250/GAMA.csv,GAMA.L,Gamma Communications,FTSE 250,Telecommunications,GBp,2014-10-10,2026-12-18,3082
+Shares/FTSE 250/GEN.csv,GEN.L,Genuit Group,FTSE 250,Construction & Materials,GBp,2014-04-11,2026-12-18,3207
+Shares/FTSE 250/GNS.csv,GNS.L,Genus,FTSE 250,Pharmaceuticals and Biotechnology,GBp,2000-07-06,2026-12-18,6731
+Shares/FTSE 250/GSCT.csv,GSCT.L,Global Smaller Companies Trust,FTSE 250,Investment Trusts,GBp,1969-12-31,2026-12-18,14692
+Shares/FTSE 250/DATA.csv,DATA.L,GlobalData,FTSE 250,Industrial Goods and Services,GBp,2000-06-30,2026-12-18,6735
+Shares/FTSE 250/GDWN.csv,GDWN.L,Goodwin,FTSE 250,General Industrials,GBp,1988-07-01,2026-12-18,9865
+Shares/FTSE 250/GFTU.csv,GFTU.L,Grafton Group,FTSE 250,Support Services,GBp,2002-07-30,2026-12-18,6192
+Shares/FTSE 250/GRI.csv,GRI.L,Grainger,FTSE 250,Real Estate Investment & Services,GBp,1988-07-01,2026-12-18,9865
+Shares/FTSE 250/GPE.csv,GPE.L,Great Portland Estates,FTSE 250,Real Estate Investment Trusts,GBp,1988-07-01,2026-12-18,9865
+Shares/FTSE 250/UKW.csv,UKW.L,Greencoat UK Wind,FTSE 250,"Gas, Water & Multiutilities",GBp,2013-02-14,2026-12-18,3472
+Shares/FTSE 250/GNC.csv,GNC.L,Greencore,FTSE 250,"Food, Beverage and Tobacco",GBp,2000-01-04,2026-12-18,6863
+Shares/FTSE 250/GRG.csv,GRG.L,Greggs,FTSE 250,Food & Drug Retailers,GBp,1988-07-01,2026-12-18,9865
+Shares/FTSE 250/HICL.csv,HICL.L,HICL Infrastructure Company,FTSE 250,Investment Trusts,GBp,2006-03-28,2026-12-18,5239
+Shares/FTSE 250/HFD.csv,HFD.L,Halfords,FTSE 250,Retailers,GBp,2004-06-03,2026-12-18,5711
+Shares/FTSE 250/HMSO.csv,HMSO.L,Hammerson,FTSE 250,Real Estate Investment Trusts,GBp,1988-07-01,2026-12-18,9865
+Shares/FTSE 250/HANA.csv,HANA.L,Hansa Investment Company,FTSE 250,Investment Trusts,GBp,1980-03-31,2026-12-18,12019
+Shares/FTSE 250/HBR.csv,HBR.L,Harbour Energy,FTSE 250,Oil & Gas Producers,GBp,2021-04-01,2026-12-18,1444
+Shares/FTSE 250/HVPE.csv,HVPE.L,HarbourVest Global Private Equity,FTSE 250,Equity Investments,GBp,2010-06-29,2026-12-18,4165
+Shares/FTSE 250/HAS.csv,HAS.L,Hays,FTSE 250,Support Services,GBp,1989-10-25,2026-12-18,9522
+Shares/FTSE 250/HTWS.csv,HTWS.L,Helios Towers,FTSE 250,Telecomms,GBp,2019-10-15,2026-12-18,1815
+Shares/FTSE 250/HFEL.csv,HFEL.L,Henderson Far East Income,FTSE 250,Investment Trusts,GBp,1980-01-31,2026-12-18,12061
+Shares/FTSE 250/HSL.csv,HSL.L,Henderson Smaller Companies Investment Trust,FTSE 250,Investment Trusts,GBp,1969-12-31,2026-12-18,14692
+Shares/FTSE 250/HRI.csv,HRI.L,Herald Investment Trust,FTSE 250,Investment Trusts,GBp,1994-01-31,2026-12-18,8409
+Shares/FTSE 250/HGT.csv,HGT.L,Hg Capital Trust,FTSE 250,Investment Trusts,GBp,1989-12-29,2026-12-18,9475
+Shares/FTSE 250/HIK.csv,HIK.L,Hikma Pharmaceuticals,FTSE 250,Pharmaceuticals and Biotechnology,GBp,2005-11-01,2026-12-18,5343
+Shares/FTSE 250/HILS.csv,HILS.L,Hill & Smith,FTSE 250,Industrial Engineering,GBp,1988-07-01,2026-12-18,9865
+Shares/FTSE 250/HFG.csv,HFG.L,Hilton Food Group,FTSE 250,Food Producers,GBp,2007-01-11,2026-12-18,5039
+Shares/FTSE 250/HOC.csv,HOC.L,Hochschild Mining,FTSE 250,Basic Resources,GBp,2006-11-03,2026-12-18,5086
+Shares/FTSE 250/BOWL.csv,BOWL.L,Hollywood Bowl Group,FTSE 250,Travel and leisure,GBp,2016-09-21,2026-12-18,2590
+Shares/FTSE 250/HTG.csv,HTG.L,Hunting,FTSE 250,"Oil, Gas and Coal",GBp,1988-07-01,2026-12-18,9865
+Shares/FTSE 250/ICGT.csv,ICGT.L,ICG Enterprise Trust,FTSE 250,Investment Trusts,GBp,1981-09-30,2026-12-18,11627
+Shares/FTSE 250/IGG.csv,IGG.L,IG Group,FTSE 250,Investment Banking and Brokerage Services,GBp,2005-04-28,2026-12-18,5476
+Shares/FTSE 250/IPO.csv,IPO.L,IP Group,FTSE 250,Financial Services,GBp,2003-10-15,2026-12-18,5877
+Shares/FTSE 250/ITV.csv,ITV.L,ITV,FTSE 250,Media,GBp,2000-01-04,2026-12-18,6863
+Shares/FTSE 250/INCH.csv,INCH.L,Inchcape,FTSE 250,Retailers,GBp,1988-07-01,2026-12-18,9865
+Shares/FTSE 250/IHP.csv,IHP.L,IntegraFin Holdings,FTSE 250,Financial Services,GBp,2018-02-27,2026-12-18,2227
+Shares/FTSE 250/INPP.csv,INPP.L,International Public Partnerships,FTSE 250,Financial Services,GBp,2006-11-08,2026-12-18,5083
+Shares/FTSE 250/IWG.csv,IWG.L,International Workplace Group,FTSE 250,Support Services,GBp,2001-08-06,2026-12-18,6449
+Shares/FTSE 250/IAD.csv,IAD.L,Invesco Asia Dragon Trust,FTSE 250,Investment Trusts,GBp,1995-07-11,2026-12-18,8033
+Shares/FTSE 250/IGET.csv,IGET.L,Invesco Global Equity Income Trust,FTSE 250,Investment Trusts,GBp,2006-11-23,2026-12-18,5072
+Shares/FTSE 250/JAM.csv,JAM.L,JPMorgan American Investment Trust,FTSE 250,Investment Trusts,GBp,1969-12-31,2026-12-18,14692
+Shares/FTSE 250/JCH.csv,JCH.L,JPMorgan Claverhouse Investment Trust,FTSE 250,Investment Trusts,GBp,1969-12-31,2026-12-18,14692
+Shares/FTSE 250/JEMI.csv,JEMI.L,JPMorgan Emerging Markets Dividend Income,FTSE 250,Investment Trusts,GBp,2010-07-29,2026-12-18,4143
+Shares/FTSE 250/JMGI.csv,JMGI.L,JPMorgan Emerging Markets Growth & Income,FTSE 250,Investment Trusts,GBp,1991-07-01,2026-12-18,9084
+Shares/FTSE 250/JEDT.csv,JEDT.L,JPMorgan European Discovery,FTSE 250,Investment Trusts,GBp,1990-04-18,2026-12-18,9397
+Shares/FTSE 250/JEGI.csv,JEGI.L,JPMorgan European Growth & Income,FTSE 250,Investment Trusts,GBp,1969-12-31,2026-12-18,14692
+Shares/FTSE 250/JGGI.csv,JGGI.L,JPMorgan Global Growth & Income,FTSE 250,Investment Trusts,GBp,1969-12-31,2026-12-18,14692
+Shares/FTSE 250/JFJ.csv,JFJ.L,JPMorgan Japanese Investment Trust,FTSE 250,Investment Trusts,GBp,1969-12-31,2026-12-18,14692
+Shares/FTSE 250/JMAT.csv,JMAT.L,Johnson Matthey,FTSE 250,Chemicals,GBp,1988-07-01,2026-12-18,9865
+Shares/FTSE 250/JSG.csv,JSG.L,Johnson Service Group,FTSE 250,Industrial Support Services,GBp,1988-07-01,2026-12-18,9865
+Shares/FTSE 250/JUP.csv,JUP.L,Jupiter Fund Management,FTSE 250,Financial Services,GBp,2010-06-16,2026-12-18,4174
+Shares/FTSE 250/KNOS.csv,KNOS.L,Kainos,FTSE 250,Software & Computer Services,GBp,2015-07-10,2026-12-18,2894
+Shares/FTSE 250/KLR.csv,KLR.L,Keller Group,FTSE 250,Construction & Materials,GBp,1994-04-25,2026-12-18,8349
+Shares/FTSE 250/KIE.csv,KIE.L,Kier Group,FTSE 250,Construction & Materials,GBp,1996-12-12,2026-12-18,7661
+Shares/FTSE 250/LRE.csv,LRE.L,Lancashire Holdings,FTSE 250,Nonlife Insurance,GBp,2005-12-13,2026-12-18,5313
+Shares/FTSE 250/LWDB.csv,LWDB.L,Law Debenture,FTSE 250,Investment Trusts,GBp,1972-09-29,2026-12-18,13975
+Shares/FTSE 250/MEGP.csv,MEGP.L,ME Group International,FTSE 250,Leisure Goods,GBp,1988-07-01,2026-12-18,9865
+Shares/FTSE 250/MONY.csv,MONY.L,MONY Group,FTSE 250,Media,GBp,2007-07-26,2026-12-18,4904
+Shares/FTSE 250/EMG.csv,EMG.L,Man Group,FTSE 250,Investment Trusts,GBp,1994-10-13,2026-12-18,8226
+Shares/FTSE 250/MRC.csv,MRC.L,Mercantile Investment Trust,FTSE 250,Collective Investments,GBp,1972-09-29,2026-12-18,13975
+Shares/FTSE 250/MRCH.csv,MRCH.L,Merchants Trust,FTSE 250,Investment Trusts,GBp,1968-12-31,2026-12-18,14953
+Shares/FTSE 250/MNO.csv,MNO.L,Meridian Mining,FTSE 250,Industrial Metals and Mining,GBp,2026-05-01,2026-12-18,163
+Shares/FTSE 250/MTRO.csv,MTRO.L,Metro Bank,FTSE 250,Banks,GBp,2016-03-07,2026-12-18,2727
+Shares/FTSE 250/PAGE.csv,PAGE.L,Michael Page,FTSE 250,Support Services,GBp,2001-03-28,2026-12-18,6542
+Shares/FTSE 250/MAB.csv,MAB.L,Mitchells & Butlers,FTSE 250,Travel & Leisure,GBp,2003-03-31,2026-12-18,6019
+Shares/FTSE 250/MTO.csv,MTO.L,Mitie,FTSE 250,Support Services,GBp,1988-07-01,2026-12-18,9865
+Shares/FTSE 250/GROW.csv,GROW.L,Molten Ventures,FTSE 250,Financial Services,GBp,2016-06-15,2026-12-18,2659
+Shares/FTSE 250/MNDI.csv,MNDI.L,Mondi,FTSE 250,Containers & packaging,GBp,2007-06-29,2026-12-18,4923
+Shares/FTSE 250/MNKS.csv,MNKS.L,Monks Investment Trust,FTSE 250,Investment Trusts,GBp,1968-12-31,2026-12-18,14953
+Shares/FTSE 250/MOON.csv,MOON.L,Moonpig,FTSE 250,Retailers,GBp,2021-02-02,2026-12-18,1486
+Shares/FTSE 250/MGAM.csv,MGAM.L,Morgan Advanced Materials,FTSE 250,Electronic & Electrical Equipment,GBp,1988-07-01,2026-12-18,9865
+Shares/FTSE 250/MGNS.csv,MGNS.L,Morgan Sindall Group,FTSE 250,Construction & Materials,GBp,1988-07-01,2026-12-18,9865
+Shares/FTSE 250/MUT.csv,MUT.L,Murray Income Trust,FTSE 250,Investment Trusts,GBp,1970-12-31,2026-12-18,14431
+Shares/FTSE 250/MYI.csv,MYI.L,Murray International Trust,FTSE 250,Investment Trusts,GBp,1967-12-29,2026-12-18,15215
+Shares/FTSE 250/NCC.csv,NCC.L,NCC Group,FTSE 250,Software and Computer Services,GBp,2004-07-09,2026-12-18,5685
+Shares/FTSE 250/NBPE.csv,NBPE.L,Neuberger Private Equity Partners,FTSE 250,Collective Investments,GBp,2009-06-30,2026-12-18,4417
+Shares/FTSE 250/N91.csv,N91.L,Ninety One,FTSE 250,Financial Services,GBp,2020-03-16,2026-12-18,1709
+Shares/FTSE 250/NAIT.csv,NAIT.L,North American Income Trust,FTSE 250,Investment Trusts,GBp,1972-09-04,2026-12-18,13994
+Shares/FTSE 250/NAS.csv,NAS.L,North Atlantic Smaller Companies Investment Trust,FTSE 250,Investment Trusts,GBp,1973-04-30,2026-12-18,13824
+Shares/FTSE 250/OSB.csv,OSB.L,OSB Group,FTSE 250,Banks,GBp,2014-06-05,2026-12-18,3172
+Shares/FTSE 250/OCI.csv,OCI.L,Oakley Capital Investments,FTSE 250,Investment Trusts,GBp,2007-08-02,2026-12-18,4899
+Shares/FTSE 250/OCDO.csv,OCDO.L,Ocado Group,FTSE 250,Food & drug retailers,GBp,2010-07-21,2026-12-18,4149
+Shares/FTSE 250/OXB.csv,OXB.L,Oxford Biomedica,FTSE 250,Pharmaceuticals and Biotechnology,GBp,1996-12-13,2026-12-18,7660
+Shares/FTSE 250/OXIG.csv,OXIG.L,Oxford Instruments,FTSE 250,Electronic & Electrical Equipment,GBp,1988-07-01,2026-12-18,9865
+Shares/FTSE 250/ONT.csv,ONT.L,Oxford Nanopore Technologies,FTSE 250,Health Care,GBp,2021-09-30,2026-12-18,1319
+Shares/FTSE 250/PPH.csv,PPH.L,PPHE Hotel Group,FTSE 250,Travel and Leisure,GBp,2003-06-23,2026-12-18,5959
+Shares/FTSE 250/PHI.csv,PHI.L,Pacific Horizon Investment Trust,FTSE 250,Investment Trusts,GBp,1989-09-22,2026-12-18,9545
+Shares/FTSE 250/PAF.csv,PAF.L,Pan African Resources,FTSE 250,Precious Metals and Mining,GBp,2000-05-19,2026-12-18,6765
+Shares/FTSE 250/PINT.csv,PINT.L,Pantheon Infrastructure,FTSE 250,Investment Trusts,GBp,2021-11-16,2026-12-18,1286
+Shares/FTSE 250/PIN.csv,PIN.L,Pantheon International,FTSE 250,Equity Investments,GBp,1987-09-18,2026-12-18,10070
+Shares/FTSE 250/PAG.csv,PAG.L,Paragon Banking Group,FTSE 250,Financial Services,GBp,1988-07-01,2026-12-18,9865
+Shares/FTSE 250/PPET.csv,PPET.L,Patria Private Equity Trust,FTSE 250,Financial Services,GBp,2001-05-29,2026-12-18,6498
+Shares/FTSE 250/PNN.csv,PNN.L,Pennon Group,FTSE 250,"Gas, Water & Multiutilities",GBp,1989-12-11,2026-12-18,9489
+Shares/FTSE 250/PSN.csv,PSN.L,Persimmon,FTSE 250,Household goods & home construction,GBp,1988-07-01,2026-12-18,9865
+Shares/FTSE 250/PNL.csv,PNL.L,Personal Assets Trust,FTSE 250,Investment Trusts,GBp,1983-07-29,2026-12-18,11150
+Shares/FTSE 250/PETS.csv,PETS.L,Pets at Home,FTSE 250,Retailers,GBp,2014-03-12,2026-12-18,3229
+Shares/FTSE 250/PTEC.csv,PTEC.L,Playtech,FTSE 250,Software & Computer Services,GBp,2006-03-28,2026-12-18,5239
+Shares/FTSE 250/PLUS.csv,PLUS.L,Plus500,FTSE 250,Financial Services,GBp,2013-07-24,2026-12-18,3390
+Shares/FTSE 250/PCGH.csv,PCGH.L,Polar Capital Global Healthcare Trust,FTSE 250,Investment Trusts,GBp,2010-06-15,2026-12-18,4175
+Shares/FTSE 250/POLN.csv,POLN.L,Pollen Street Group,FTSE 250,Financial Services,GBp,2015-12-23,2026-12-18,2777
+Shares/FTSE 250/PFD.csv,PFD.L,Premier Foods,FTSE 250,Food & Drug Retailers,GBp,2004-07-20,2026-12-18,5678
+Shares/FTSE 250/PHP.csv,PHP.L,Primary Health Properties,FTSE 250,Real Estate Investment Trusts,GBp,1996-03-19,2026-12-18,7853
+Shares/FTSE 250/PRN_.csv,PRN.L,Princes Group,FTSE 250,Food and drink,GBp,2025-10-31,2026-12-18,288
+Shares/FTSE 250/QQ.csv,QQ.L,Qinetiq,FTSE 250,Aerospace & Defence,GBp,2006-02-10,2026-12-18,5271
+Shares/FTSE 250/QLT.csv,QLT.L,Quilter,FTSE 250,Financial Services,GBp,2018-06-25,2026-12-18,2147
+Shares/FTSE 250/RHIM.csv,RHIM.L,RHI Magnesita,FTSE 250,Support Services,GBp,2017-10-27,2026-12-18,2311
+Shares/FTSE 250/RCP.csv,RCP.L,RIT Capital Partners,FTSE 250,Investment Trusts,GBp,1988-06-20,2026-12-18,9874
+Shares/FTSE 250/RS1.csv,RS1.L,RS Group,FTSE 250,Industrials,GBp,1988-07-01,2026-12-18,9865
+Shares/FTSE 250/RTW.csv,RTW.L,RTW Biotech Opportunities,FTSE 250,Investment Trusts,USD,2019-10-23,2026-12-18,1805
+Shares/FTSE 250/RNK.csv,RNK.L,Rank Group,FTSE 250,Travel and Leisure,GBp,1988-07-01,2026-12-18,9865
+Shares/FTSE 250/RPI.csv,RPI.L,Raspberry Pi Holdings,FTSE 250,Technology,GBp,2024-06-11,2026-12-18,642
+Shares/FTSE 250/RAT.csv,RAT.L,Rathbones,FTSE 250,Financial Services,GBp,1988-07-01,2026-12-18,9865
+Shares/FTSE 250/RSW.csv,RSW.L,Renishaw,FTSE 250,Electronic & Electrical Equipment,GBp,1988-07-01,2026-12-18,9865
+Shares/FTSE 250/RMV.csv,RMV.L,Rightmove,FTSE 250,Media,GBp,2006-03-10,2026-12-18,5251
+Shares/FTSE 250/ROSE.csv,ROSE.L,Rosebank Industries,FTSE 250,Industrial Goods and Services,GBp,2024-07-11,2026-12-18,620
+Shares/FTSE 250/ROR.csv,ROR.L,Rotork,FTSE 250,Industrial Engineering,GBp,1988-07-01,2026-12-18,9865
+Shares/FTSE 250/RICA.csv,RICA.L,Ruffer Investment Company,FTSE 250,Investment Trusts,GBp,2004-07-08,2026-12-18,5686
+Shares/FTSE 250/SSPG.csv,SSPG.L,SSP Group,FTSE 250,Retailers,GBp,2014-07-10,2026-12-18,3147
+Shares/FTSE 250/SAFE.csv,SAFE.L,Safestore,FTSE 250,Real Estate Investment Trusts,GBp,2007-03-09,2026-12-18,4999
+Shares/FTSE 250/SAGA.csv,SAGA.L,Saga,FTSE 250,Travel and Leisure,GBp,2014-05-23,2026-12-18,3180
+Shares/FTSE 250/SVS.csv,SVS.L,Savills,FTSE 250,Real Estate Investment & Services,GBp,1988-07-20,2026-12-18,9852
+Shares/FTSE 250/MNTN.csv,MNTN.L,Schiehallion Fund,FTSE 250,Investment Trusts,USD,2019-03-27,2026-12-18,1954
+Shares/FTSE 250/SDP.csv,SDP.L,Schroder AsiaPacific Fund,FTSE 250,Investment Trusts,GBp,1995-11-14,2026-12-18,7943
+Shares/FTSE 250/ATR.csv,ATR.L,Schroder Asian Total Return Investment Company,FTSE 250,Investment Trusts,GBp,1987-11-30,2026-12-18,10019
+Shares/FTSE 250/SOI.csv,SOI.L,Schroder Oriental Income Fund,FTSE 250,Financial Services,GBp,2005-07-28,2026-12-18,5411
+Shares/FTSE 250/SAIN.csv,SAIN.L,Scottish American Investment Company,FTSE 250,Investment Trusts,GBp,1967-12-29,2026-12-18,15215
+Shares/FTSE 250/SEQI.csv,SEQI.L,Sequoia Economic Infrastructure Income Fund,FTSE 250,Financial Services,GBp,2015-03-03,2026-12-18,2983
+Shares/FTSE 250/SSIT.csv,SSIT.L,Seraphim Space Investment Trust,FTSE 250,Investment Trusts,GBp,2021-07-14,2026-12-18,1374
+Shares/FTSE 250/SRP.csv,SRP.L,Serco,FTSE 250,Support Services,GBp,1988-07-01,2026-12-18,9865
+Shares/FTSE 250/SER.csv,SER.L,Serica Energy,FTSE 250,Non-Renewable Energy,GBp,2005-12-08,2026-12-18,5316
+Shares/FTSE 250/SHC.csv,SHC.L,Shaftesbury Capital,FTSE 250,Real Estate Investment Trusts,GBp,2007-11-01,2026-12-18,4835
+Shares/FTSE 250/SHAW.csv,SHAW.L,Shawbrook Bank,FTSE 250,Banking,GBp,2025-10-30,2026-12-18,289
+Shares/FTSE 250/SRE.csv,SRE.L,Sirius Real Estate,FTSE 250,Real Estate,GBp,2003-12-11,2026-12-18,5836
+Shares/FTSE 250/SCT.csv,SCT.L,Softcat,FTSE 250,Software & Computer Services,GBp,2015-11-13,2026-12-18,2805
+Shares/FTSE 250/SUPR.csv,SUPR.L,Supermarket Income REIT,FTSE 250,Real Estate Investment Trusts,GBp,2017-06-20,2026-12-18,2381
+Shares/FTSE 250/SYNC.csv,SYNC.L,Syncona,FTSE 250,Pharmaceuticals and Biotechnology,GBp,2012-10-26,2026-12-18,3576
+Shares/FTSE 250/TBCG.csv,TBCG.L,TBC Bank,FTSE 250,Banks,GBp,2016-08-10,2026-12-18,2619
+Shares/FTSE 250/THG.csv,THG.L,THG,FTSE 250,Personal Products,GBp,2020-09-16,2026-12-18,1582
+Shares/FTSE 250/TCAP.csv,TCAP.L,TP ICAP,FTSE 250,Support Services,GBp,2000-10-24,2026-12-18,6653
+Shares/FTSE 250/TRY.csv,TRY.L,TR Property Investment Trust,FTSE 250,Investment Trusts,GBp,1968-12-31,2026-12-18,14953
+Shares/FTSE 250/THRL.csv,THRL.L,Target Healthcare REIT,FTSE 250,Real Estate Investment Trusts,GBp,2013-03-07,2026-12-18,3485
+Shares/FTSE 250/TATE.csv,TATE.L,Tate & Lyle,FTSE 250,Food Producers,GBp,1988-07-01,2026-12-18,9865
+Shares/FTSE 250/TW.csv,TW.L,Taylor Wimpey,FTSE 250,Household goods & home construction,GBp,1988-07-01,2026-12-18,9865
+Shares/FTSE 250/TEP.csv,TEP.L,Telecom Plus,FTSE 250,Telecomms,GBp,2000-07-26,2026-12-18,6717
+Shares/FTSE 250/TMPL.csv,TMPL.L,Temple Bar Investment Trust,FTSE 250,Collective Investments,GBp,1967-12-29,2026-12-18,15215
+Shares/FTSE 250/TEM.csv,TEM.L,Templeton Emerging Markets Investment Trust,FTSE 250,Investment Trusts,GBp,1989-06-13,2026-12-18,9618
+Shares/FTSE 250/TBTG.csv,TBTG.L,The Beauty Tech Group,FTSE 250,"Personal Care, Drug and Grocery Stores",GBp,2025-10-03,2026-12-18,308
+Shares/FTSE 250/TRIG.csv,TRIG.L,The Renewables Infrastructure Group,FTSE 250,Investment Trusts,GBp,2013-07-29,2026-12-18,3387
+Shares/FTSE 250/TRN.csv,TRN.L,Trainline,FTSE 250,Industrial Transportation,GBp,2019-06-21,2026-12-18,1896
+Shares/FTSE 250/TPK.csv,TPK.L,Travis Perkins,FTSE 250,Support Services,GBp,1988-07-01,2026-12-18,9865
+Shares/FTSE 250/TRST.csv,TRST.L,Trustpilot,FTSE 250,Technology,GBp,2021-03-23,2026-12-18,1451
+Shares/FTSE 250/TFIF.csv,TFIF.L,Twentyfour Income Fund,FTSE 250,Investment Trusts,GBp,2013-03-06,2026-12-18,3486
+Shares/FTSE 250/UTG.csv,UTG.L,Unite Group,FTSE 250,Real estate investment trusts,GBp,1999-06-01,2026-12-18,7018
+Shares/FTSE 250/UEM.csv,UEM.L,Utilico Emerging Markets,FTSE 250,Investment Trusts,GBp,2005-07-20,2026-12-18,5417
+Shares/FTSE 250/VSVS.csv,VSVS.L,Vesuvius,FTSE 250,General Industrials,GBp,1988-07-01,2026-12-18,9865
+Shares/FTSE 250/VCT.csv,VCT.L,Victrex,FTSE 250,Chemicals,GBp,1995-12-21,2026-12-18,7916
+Shares/FTSE 250/VEIL.csv,VEIL.L,Vietnam Enterprise Investments,FTSE 250,General Financial,GBp,2016-07-05,2026-12-18,2645
+Shares/FTSE 250/VOF.csv,VOF.L,VinaCapital Vietnam Opportunity Fund,FTSE 250,General Financial,GBp,2003-09-30,2026-12-18,5888
+Shares/FTSE 250/VLX.csv,VLX.L,Volex,FTSE 250,Industrial Goods and Services,GBp,1988-07-01,2026-12-18,9865
+Shares/FTSE 250/FAN.csv,FAN.L,Volution Group,FTSE 250,Construction & Materials,GBp,2014-06-18,2026-12-18,3163
+Shares/FTSE 250/SMWH.csv,SMWH.L,WHSmith,FTSE 250,Retailers,GBp,2004-06-18,2026-12-18,5700
+Shares/FTSE 250/WOSG.csv,WOSG.L,Watches of Switzerland,FTSE 250,Personal Goods,GBp,2019-05-30,2026-12-18,1912
+Shares/FTSE 250/JDW.csv,JDW.L,Wetherspoons,FTSE 250,Travel & Leisure,GBp,1992-10-29,2026-12-18,8736
+Shares/FTSE 250/WIX.csv,WIX.L,Wickes,FTSE 250,Retailers,GBp,2021-04-28,2026-12-18,1427
+Shares/FTSE 250/WIZZ.csv,WIZZ.L,Wizz Air,FTSE 250,Travel & Leisure,GBp,2015-02-25,2026-12-18,2987
+Shares/FTSE 250/WKP.csv,WKP.L,Workspace Group,FTSE 250,Real Estate Investment Trusts,GBp,1993-12-13,2026-12-18,8444
+Shares/FTSE 250/WWH.csv,WWH.L,Worldwide Healthcare Trust,FTSE 250,Investment Trusts,GBp,1995-04-28,2026-12-18,8085
+Shares/FTSE 250/XPP.csv,XPP.L,XP Power,FTSE 250,Industrial Goods and Services,GBp,2000-07-05,2026-12-18,6732
+Shares/FTSE 250/XPS.csv,XPS.L,XPS Pensions,FTSE 250,Financial Services,GBp,2017-02-16,2026-12-18,2487
+Shares/FTSE 250/YNGA.csv,YNGA.L,Young's,FTSE 250,Travel and Leisure,GBp,1988-07-01,2026-12-18,9865
+Shares/FTSE 250/ZIG.csv,ZIG.L,Zigup,FTSE 250,Support Services,GBp,1988-07-01,2026-12-18,9865
+Shares/FTSE 250/DSCV.csv,DSCV.L,discoverIE,FTSE 250,Support Services,GBp,1988-07-01,2026-12-18,9865
+Indexes and currencies/FTSE 100 index.csv,^FTSE,FTSE 100 index,Index,,,1984-01-03,2026-12-18,10855
+Indexes and currencies/FTSE 250 index.csv,^FTMC,FTSE 250 index,Index,,,1985-12-31,2026-12-18,10353
+Indexes and currencies/FTSE 350 index.csv,^FTLC,FTSE 350 index,Index,,,1985-12-31,2026-12-18,10407
