@@ -61,6 +61,8 @@ ONS = {
     ("/employmentandlabourmarket/peopleinwork/earningsandworkinghours/timeseries/kac3/lms", "KAC3"): ("Wage growth", "Average weekly earnings growth, 3-month average yoy", "%"),
     ("/businessindustryandtrade/retailindustry/timeseries/j5ek/drsi", "J5EK"): ("Retail sales volume", "Retail sales volume index", "index"),
     ("/economy/governmentpublicsectorandtaxes/publicsectorfinance/timeseries/hf6x/pusf", "HF6X"): ("Public debt pct GDP", "Public sector net debt, % of GDP", "%"),
+    ("/economy/inflationandpriceindices/timeseries/ghip/ppi", "GHIP"): ("Manufacturing input prices", "PPI input prices: materials and fuels bought by manufacturers (2015=100)", "index"),
+    ("/economy/grossdomesticproductgdp/timeseries/cafu/qna", "CAFU"): ("Change in inventories", "Change in inventories incl. alignment adjustment, real terms (CVM), quarterly", "GBP m"),
 }
 
 # St Louis Fed (FRED) - free CSV, includes long OECD series for the UK and key US ones.
