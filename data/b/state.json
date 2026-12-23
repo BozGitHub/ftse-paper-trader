@@ -2,7 +2,7 @@
  "starting_cash": 5000,
  "cash": 245.0,
  "start_date": "2026-12-17",
- "last_date": "2026-12-22",
+ "last_date": "2026-12-23",
  "positions": {
   "RSW.L": {
    "units": 16.982830358507552,
@@ -16,7 +16,7 @@
    "dividends": 0.0,
    "entry_score": 99.0,
    "entry_rank": 1,
-   "last_price": 54.5
+   "last_price": 54.9
   },
   "RPI.L": {
    "units": 165.508109897385,
@@ -26,11 +26,11 @@
    "name": "Raspberry Pi Holdings",
    "sector": "Technology",
    "industry": "Technology",
-   "peak": 5.78,
+   "peak": 5.785,
    "dividends": 0.0,
    "entry_score": 98.9,
    "entry_rank": 2,
-   "last_price": 5.64
+   "last_price": 5.785
   },
   "SCT.L": {
    "units": 48.7291439263995,
@@ -40,11 +40,11 @@
    "name": "Softcat",
    "sector": "Software and computer services",
    "industry": "Technology",
-   "peak": 20.14,
+   "peak": 20.5,
    "dividends": 0.0,
    "entry_score": 98.6,
    "entry_rank": 3,
-   "last_price": 20.14
+   "last_price": 20.5
   },
   "ONT.L": {
    "units": 409.81591612584003,
@@ -58,7 +58,7 @@
    "dividends": 0.0,
    "entry_score": 98.0,
    "entry_rank": 5,
-   "last_price": 2.27
+   "last_price": 2.211999969482422
   },
   "VOD.L": {
    "units": 768.5508972831727,
@@ -68,18 +68,18 @@
    "name": "Vodafone Group",
    "sector": "Telecommunications service providers",
    "industry": "Telecommunications",
-   "peak": 1.2584999847412108,
+   "peak": 1.2669999694824219,
    "dividends": 0.0,
    "entry_score": 98.0,
    "entry_rank": 4,
-   "last_price": 1.2584999847412108
+   "last_price": 1.2669999694824219
   }
  },
  "pending": [],
  "benchmark_units": 0.8655985034613374,
  "dividends_received": 0.0,
  "costs_paid": 38.018867924527626,
- "days_processed": 4,
- "avg_share_value": 5034.290080637619,
+ "days_processed": 5,
+ "avg_share_value": 5027.367214179147,
  "cooldown": {}
 }
