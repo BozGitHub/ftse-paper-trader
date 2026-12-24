@@ -6,7 +6,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from trader import data, elliott, factors, portfolio, run, universe
+from trader import data, elliott, factors, notify, portfolio, run, tracker, universe
 
 ROOT = Path(__file__).resolve().parent.parent
 CFG = json.loads((ROOT / "config.json").read_text())
@@ -172,3 +172,28 @@ def test_unit_shift_after_gap_is_undone():
     assert fixed["X.L"].iloc[-1] == 1070.0                      # latest prices untouched
     assert fixed["Y.L"].iloc[2] == pytest.approx(102.0)         # two-day x0.01 blip fixed
     assert fixed["Y.L"].iloc[0] == 100.0
+
+
+def test_tracker_buys_once_and_holds(tmp_path):
+    base = json.loads((ROOT / "config.json").read_text())
+    port = next(x for x in base["portfolios"] if x.get("tracker"))
+    cfg = run.portfolio_settings(base, port)
+    sym = port["tracker"]["yahoo"]
+    idx = pd.bdate_range("2026-12-14", periods=8)
+    px = pd.DataFrame({sym: [10.0, 10, 10, 10.2, np.nan, 5, 10.6, 11]}, index=idx)
+    div = pd.DataFrame({sym: [0, 0, 0, 0.05, 0, 0, 0, 0.0]}, index=idx)
+    md = data.MarketData(px, px, px, div, pd.Series(9000.0, index=idx), {sym: "GBp"})
+    p = run.Paths(tmp_path, "c", "100")
+    p.docs.mkdir()
+    tracker.run_live(p, cfg, md.upto(idx[4]))
+    tracker.run_live(p, cfg, md)
+    tracker.run_live(p, cfg, md)               # repeat run changes nothing
+    trades = pd.read_csv(p.trades)
+    assert list(trades["side"]) == ["BUY"]     # even a 50% fall doesn't make it sell
+    assert trades["date"].iloc[0] == "2026-12-16"
+    units = 4999 / (10 * 1.0005)
+    dash = json.loads(p.dashboard.read_text())
+    assert dash["summary"]["value"] == pytest.approx(units * 11 + units * 0.05, abs=0.02)
+    assert dash["summary"]["start_date"] == "2026-12-15" and dash["summary"]["days"] == 7
+    assert dash["portfolio"]["kind"] == "tracker" and dash["picks"] == []
+    assert notify.summary(tmp_path)[0]
