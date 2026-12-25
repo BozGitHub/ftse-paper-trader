@@ -1,6 +1,6 @@
 {
  "ok": true,
- "run_at": "2026-12-24T22:01:07+00:00",
+ "run_at": "2026-12-25T21:59:48+00:00",
  "last_date": "2026-12-24",
  "universe": 268,
  "valid": 267,
@@ -9,6 +9,8 @@
  ],
  "warnings": [],
  "messages": [
-  "Constituents unchanged. Constituents unchanged. FTSE 350 without 82 funds: 268 companies."
+  "Constituents unchanged. Constituents unchanged. FTSE 350 without 82 funds: 268 companies.",
+  "Used the bot's own saved close where Yahoo's had changed: 3IN.L 2026-12-21, BBOX.L 2026-12-21, GCP.L 2026-12-21, GROW.L 2026-12-21, III.L 2026-12-21, INPP.L 2026-12-21, PPET.L 2026-12-21, SEQI.L 2026-12-21, SGRO.L 2026-12-23, SOI.L 2026-12-21, SYNC.L 2026-12-21, THRL.L 2026-12-21, UKW.L 2026-12-21, VEIL.L 2026-12-21, VOF.L 2026-12-21.",
+  "No new trading day since the last run (weekend or holiday)."
  ]
 }

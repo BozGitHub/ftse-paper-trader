@@ -1,6 +1,6 @@
 {
  "ok": true,
- "run_at": "2026-12-24T22:00:58+00:00",
+ "run_at": "2026-12-25T21:59:35+00:00",
  "last_date": "2026-12-24",
  "universe": 100,
  "valid": 99,
@@ -9,6 +9,8 @@
  ],
  "warnings": [],
  "messages": [
-  "Constituents unchanged."
+  "Constituents unchanged.",
+  "Used the bot's own saved close where Yahoo's had changed: ALW.L 2026-12-21, BBOX.L 2026-12-21, FCIT.L 2026-12-21, III.L 2026-12-21, PCT.L 2026-12-21, PSH.L 2026-12-21, SGRO.L 2026-12-23, SMT.L 2026-12-21.",
+  "No new trading day since the last run (weekend or holiday)."
  ]
 }

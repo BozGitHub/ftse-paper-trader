@@ -1,0 +1,29 @@
+{
+ "starting_cash": 5000,
+ "cash": 24.4983515993941,
+ "start_date": "2026-12-15",
+ "last_date": "2026-12-24",
+ "positions": {
+  "ISF.L": {
+   "units": 484.157146233085,
+   "entry_price": 10.32,
+   "entry_date": "2026-12-16",
+   "cost_gbp": 5000.0,
+   "name": "iShares Core FTSE 100 ETF",
+   "sector": "Index tracker (all FTSE 100 companies)",
+   "industry": "All FTSE 100 companies",
+   "peak": 10.63,
+   "dividends": 24.4983515993941,
+   "entry_score": 100.0,
+   "entry_rank": 1,
+   "last_price": 10.63
+  }
+ },
+ "pending": [],
+ "benchmark_units": 0.471480147462783,
+ "dividends_received": 24.4983515993941,
+ "costs_paid": 3.4982508745633822,
+ "days_processed": 8,
+ "avg_share_value": 5000.0,
+ "cooldown": {}
+}

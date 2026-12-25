@@ -18,5 +18,10 @@
   "id": "b-slow",
   "name": "FTSE 350 slow",
   "file": "data_b-slow.json"
+ },
+ {
+  "id": "c",
+  "name": "FTSE 100 tracker",
+  "file": "data_c.json"
  }
 ]
