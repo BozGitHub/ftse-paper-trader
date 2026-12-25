@@ -6,7 +6,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from trader import data, elliott, factors, portfolio, run, universe
+from trader import data, elliott, factors, market, portfolio, run, universe
 
 ROOT = Path(__file__).resolve().parent.parent
 CFG = json.loads((ROOT / "config.json").read_text())
@@ -172,3 +172,46 @@ def test_unit_shift_after_gap_is_undone():
     assert fixed["X.L"].iloc[-1] == 1070.0                      # latest prices untouched
     assert fixed["Y.L"].iloc[2] == pytest.approx(102.0)         # two-day x0.01 blip fixed
     assert fixed["Y.L"].iloc[0] == 100.0
+
+
+def _market_inputs():
+    idx = pd.bdate_range(end="2026-12-23", periods=30)
+    close = pd.DataFrame({"UP.L": 100.0, "DOWN.L": 100.0, "FUND.L": 100.0, "GONE.L": 100.0, "ODD.L": 100.0}, index=idx)
+    close.iloc[-1] = [105.0, 97.0, 101.0, np.nan, 300.0]
+    levels = pd.DataFrame({market.INDEX_350: 5000.0, market.INDEX_100: 9000.0}, index=idx)
+    levels.iloc[-1] = [5050.0, 8910.0]
+    rows = [{"epic": c[:-2], "yahoo": c, "name": c, "sector": "x", "industry": "Energy", "index": "250",
+             "fund": c == "FUND.L"} for c in close]
+    return close, levels, rows
+
+
+def test_market_table_runs_from_riser_to_faller():
+    close, levels, rows = _market_inputs()
+    t = market.table(close, levels, rows, {"UP.L": "GBp"})
+    assert [(s["epic"], s["day"]) for s in t["shares"]] == [("UP", 5.0), ("FUND", 1.0), ("DOWN", -3.0)]
+    assert t["missing"] == ["GONE", "ODD"]            # no price today / tripled in a day
+    assert t["shares"][1]["industry"] == "Funds"
+    assert t["date"] == "2026-12-23" and t["indexes"] == {"100": -1.0, "350": 1.0}
+
+
+def test_market_table_covers_the_whole_index():
+    rows = market.members(ROOT / "data")
+    assert 330 <= len(rows) <= 365 and sum(r["index"] == "100" for r in rows) == 100
+    assert any(r["fund"] for r in rows)
+
+
+def test_market_build_keeps_the_newer_table(tmp_path, monkeypatch):
+    import yfinance as yf
+
+    close, levels, rows = _market_inputs()
+    close["GONE.L"], close["ODD.L"] = 100.0, 100.0
+    raw = pd.concat({"Close": pd.concat([close, levels], axis=1)}, axis=1)
+    monkeypatch.setattr(market, "members", lambda d: rows)
+    monkeypatch.setattr(data, "_load_currencies", lambda *a: {})
+    monkeypatch.setattr(yf, "download", lambda *a, **k: raw.copy())
+    out = tmp_path / "market.json"
+    market.build(tmp_path, out)
+    assert json.loads(out.read_text())["date"] == "2026-12-23"
+    out.write_text(json.dumps({"date": "2026-12-24"}))
+    market.build(tmp_path, out)
+    assert json.loads(out.read_text()) == {"date": "2026-12-24"}

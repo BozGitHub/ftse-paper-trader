@@ -49,6 +49,7 @@ th{color:var(--muted);font-weight:500;border-top:0}
 .rk th{border-top:0;color:var(--muted);font-weight:500;font-size:12px}
 .rk td:nth-child(1),.rk th:nth-child(1){text-align:left;color:var(--muted);width:34px}
 .rk td:nth-child(2),.rk th:nth-child(2){text-align:left}
+.rk th button{font:inherit;color:inherit;background:none;border:0;padding:8px 0 8px 8px;margin:-8px 0;cursor:pointer}.rk th.on{color:var(--ink);font-weight:600}
 .rk .tk{font-weight:700}.rk .nm{display:block;font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rk tr.top td{background:color-mix(in srgb,var(--accent) 9%,transparent)}
 nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
@@ -93,6 +94,8 @@ canvas{max-height:230px}
 
   <section class="view" id="v-rank">
     <h2 id="rank-title">Rankings</h2>
+    <div class="switch" id="rankmode"><button data-m="day">Day's risers and fallers</button><button data-m="score">Bot's ranking</button></div>
+    <div id="daynote"></div>
     <div class="filters"><input id="q" placeholder="Search name or ticker"><select id="ind"><option value="">All industries</option></select></div>
     <div class="card" id="ranking"></div>
   </section>
@@ -125,6 +128,7 @@ const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;
 const FACTORS = [["trend","Trend"],["momentum","Momentum"],["elliott","Elliott Wave"],["relative_strength","vs FTSE"],["value","Value/dividend"],["volatility","Steadiness"]];
 const charts = {};
 let INDEX = "FTSE 100";
+let MARKET = null;  // the day's league table, docs/market.json
 
 document.querySelectorAll("nav button").forEach(b => b.onclick = () => {
   document.querySelectorAll("nav button").forEach(x => x.classList.toggle("on", x === b));
@@ -207,10 +211,42 @@ function render(d) {
 
   $("picks").innerHTML = picksHtml(d.picks);
 
-  // ranking
-  const inds = [...new Set(d.ranking.map(r => r.industry))].sort();
-  $("ind").innerHTML = `<option value="">All industries</option>` + inds.map(i => `<option>${esc(i)}</option>`).join("");
+  // ranking: the day's movers (every company in the index), or the bot's own order
+  const scoreTitle = $("rank-title").textContent;
+  const idx = d.portfolio && d.portfolio.index === "350" ? "350" : "100";
+  const movers = MARKET ? MARKET.shares.filter(r => idx === "350" || r.index === "100") : [];
+  const modeKey = "rankmode" + idx;
+  let mode = localStorage.getItem(modeKey) || (idx === "350" ? "day" : "score");
+  if (!movers.length) mode = "score";
+  $("rankmode").style.display = movers.length ? "" : "none";
+  let sortBy = "day", dir = -1;
+  const drawDay = () => {
+    const q = $("q").value.toLowerCase(), ind = $("ind").value;
+    const held = new Set(d.holdings.map(h => h.epic));
+    // shares with no figure for the chosen period go last, whichever way round it is
+    const order = [...movers].sort((a, b) => (a[sortBy] == null) - (b[sortBy] == null) || dir * (a[sortBy] - b[sortBy]));
+    const rows = order.map((r, i) => [r, i + 1]).filter(([r]) => (!ind || r.industry === ind) && (!q || (r.name + " " + r.epic).toLowerCase().includes(q)));
+    const up = movers.filter(r => r.day > 0).length, down = movers.filter(r => r.day < 0).length;
+    const day = new Date(MARKET.date + "T12:00:00").toLocaleDateString("en-GB", {weekday: "long", day: "numeric", month: "long"});
+    const mv = MARKET.indexes[idx], miss = idx === "350" ? MARKET.missing : [];
+    $("rank-title").textContent = `FTSE ${idx} at the close, ${day}`;
+    $("daynote").innerHTML = `<div class="banner note">${mv == null ? "" : `Index <b class="${cls(mv)}">${pct(mv)}</b> · `}<span class="up">${up} up</span> · <span class="down">${down} down</span> · ${movers.length - up - down} unchanged. Tap a heading to sort, tap again to flip.${miss.length ? ` Left out, no reliable price: ${miss.slice(0, 8).map(esc).join(", ")}${miss.length > 8 ? ` and ${miss.length - 8} more` : ""}.` : ""}</div>`;
+    const cell = v => v == null ? `<td class="muted">–</td>` : `<td class="${cls(v)}">${v > 0 ? "+" : ""}${Number(v).toFixed(1)}%</td>`;
+    const head = (k, n) => `<th class="${sortBy === k ? "on" : ""}" aria-sort="${sortBy !== k ? "none" : dir < 0 ? "descending" : "ascending"}"><button data-k="${k}">${n}${sortBy === k ? (dir < 0 ? " ↓" : " ↑") : ""}</button></th>`;
+    $("ranking").innerHTML = rows.length ? `<table class="rk"><colgroup><col class="c1"><col><col class="cn"><col class="cn"><col class="cn"></colgroup><tr><th>#</th><th>Share</th>${head("day", "Day")}${head("week", "5d")}${head("month", "20d")}</tr>` +
+      rows.map(([r, i]) => `<tr class="${held.has(r.epic) ? "top" : ""}"><td>${i}</td>
+        <td><span class="tk">${esc(r.epic)}</span> <span class="muted small">${quote(r)}</span>${held.has(r.epic) ? ' <span class="chip">held</span>' : ""}<span class="nm">${esc(r.name)}</span></td>
+        ${cell(r.day)}${cell(r.week)}${cell(r.month)}</tr>`).join("") + `</table>`
+      : `<div class="empty">No matches.</div>`;
+    $("ranking").querySelectorAll("th button").forEach(b => b.onclick = () => {
+      if (sortBy === b.dataset.k) dir = -dir; else { sortBy = b.dataset.k; dir = -1; }
+      drawRank();
+    });
+  };
   const drawRank = () => {
+    if (mode === "day") return drawDay();
+    $("rank-title").textContent = scoreTitle;
+    $("daynote").innerHTML = "";
     const q = $("q").value.toLowerCase(), ind = $("ind").value;
     const rows = d.ranking.filter(r => (!ind || r.industry === ind) && (!q || (r.name + " " + r.epic).toLowerCase().includes(q)));
     const cell = v => v == null ? `<td class="muted">–</td>` : `<td class="${cls(v)}">${v > 0 ? "+" : ""}${Number(v).toFixed(1)}%</td>`;
@@ -220,7 +256,15 @@ function render(d) {
         ${cell(r.rise5)}${cell(r.rise10)}${cell(r.rise20)}</tr>`; }).join("") + `</table>`
       : `<div class="empty">No matches.</div>`;
   };
-  $("q").oninput = drawRank; $("ind").onchange = drawRank; drawRank();
+  const setMode = m => {
+    mode = m;
+    $("rankmode").querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.m === m));
+    const inds = [...new Set((m === "day" ? movers : d.ranking).map(r => r.industry))].sort();
+    $("ind").innerHTML = `<option value="">All industries</option>` + inds.map(i => `<option>${esc(i)}</option>`).join("");
+    drawRank();
+  };
+  $("rankmode").querySelectorAll("button").forEach(b => b.onclick = () => { try { localStorage.setItem(modeKey, b.dataset.m); } catch (e) {} setMode(b.dataset.m); });
+  $("q").oninput = drawRank; $("ind").onchange = drawRank; setMode(mode);
 
   // trades
   $("trades").innerHTML = d.trades.length ? d.trades.map(t => `
@@ -248,6 +292,11 @@ function render(d) {
   } else $("bt").innerHTML = `<div class="empty">No practice run yet.</div>`;
 }
 
+function quote(r) {
+  const n = dp => Number(r.price).toLocaleString("en-GB", {minimumFractionDigits: dp, maximumFractionDigits: dp});
+  if (r.currency === "GBp" || r.currency === "GBX") return n(r.price < 1000 ? 1 : 0) + "p";
+  return ({GBP: "£", USD: "$", EUR: "€"}[r.currency] || "") + n(2);
+}
 function reviewIn(h, d) {
   const days = d.history.filter(x => x.date > h.review_from).length;
   const left = d.rules.hold_days - days;
@@ -293,7 +342,8 @@ function outcomeHtml(o, key) {
 }
 
 function load(file) {
-  fetch(file + "?t=" + Date.now()).then(r => r.json()).then(render).catch(e => {
+  const market = fetch("market.json?t=" + Date.now()).then(r => r.ok ? r.json() : null).catch(() => null);
+  fetch(file + "?t=" + Date.now()).then(r => r.json()).then(async d => { MARKET = await market; render(d); }).catch(e => {
     $("status").innerHTML = `<div class="banner bad">Couldn't load data yet. The first daily run creates it. (${esc(e.message)})</div>`;
   });
 }

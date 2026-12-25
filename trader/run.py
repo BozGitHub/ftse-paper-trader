@@ -15,7 +15,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from . import analysis, data, factors, portfolio, universe
+from . import analysis, data, factors, market, portfolio, universe
 
 ROOT = Path(__file__).resolve().parent.parent
 log = logging.getLogger("trader")
@@ -399,6 +399,11 @@ def main(argv=None) -> int:
     (root / "docs").mkdir(exist_ok=True)
     if not a.only:
         (root / "docs" / "portfolios.json").write_text(json.dumps(listing, indent=1))
+        if not (a.backtest or a.backtest_missing or a.synthetic):
+            try:
+                print("market:", market.build(root / "data", root / "docs" / "market.json"))
+            except Exception:  # display only: the page keeps the last good table
+                logging.exception("Could not update the day's FTSE 350 table")
     return code
 
 
