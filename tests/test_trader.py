@@ -6,7 +6,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from trader import analysis, data, elliott, factors, market, portfolio, run, universe
+from trader import analysis, data, elliott, factors, market, notify, portfolio, run, tracker, universe
 
 ROOT = Path(__file__).resolve().parent.parent
 CFG = json.loads((ROOT / "config.json").read_text())
@@ -207,13 +207,14 @@ def test_market_build_keeps_the_newer_table(tmp_path, monkeypatch):
     close["GONE.L"], close["ODD.L"] = 100.0, 100.0
     raw = pd.concat({"Close": pd.concat([close, levels], axis=1)}, axis=1)
     monkeypatch.setattr(market, "members", lambda d: rows)
-    monkeypatch.setattr(data, "_load_currencies", lambda *a: {})
+    monkeypatch.setattr(data, "_load_currencies", lambda *a: {"UP.L": "GBp"})
     monkeypatch.setattr(yf, "download", lambda *a, **k: raw.copy())
     out = tmp_path / "market.json"
     market.build(tmp_path, out)
     assert json.loads(out.read_text())["date"] == "2026-12-23"
     prices = json.loads((tmp_path / "prices.json").read_text())
     assert prices["dates"][-1] == "2026-12-23" and prices["close"]["UP"][-2:] == [100.0, 105.0]
+    assert prices["currency"]["UP"] == "GBp"
     out.write_text(json.dumps({"date": "2026-12-24"}))
     market.build(tmp_path, out)
     assert json.loads(out.read_text()) == {"date": "2026-12-24"}
@@ -253,3 +254,28 @@ def test_dashboard_shows_yesterdays_rank(tmp_path):
     r = json.loads(p.dashboard.read_text())["ranking"]
     assert [x["symbol"] for x in r] == order
     assert r[0]["prev_rank"] is None and r[1]["prev_rank"] == 99 and r[99]["prev_rank"] == 1
+
+
+def test_tracker_buys_once_and_holds(tmp_path):
+    base = json.loads((ROOT / "config.json").read_text())
+    port = next(x for x in base["portfolios"] if x.get("tracker"))
+    cfg = run.portfolio_settings(base, port)
+    sym = port["tracker"]["yahoo"]
+    idx = pd.bdate_range("2026-12-14", periods=8)
+    px = pd.DataFrame({sym: [10.0, 10, 10, 10.2, np.nan, 5, 10.6, 11]}, index=idx)
+    div = pd.DataFrame({sym: [0, 0, 0, 0.05, 0, 0, 0, 0.0]}, index=idx)
+    md = data.MarketData(px, px, px, div, pd.Series(9000.0, index=idx), {sym: "GBp"})
+    p = run.Paths(tmp_path, "c", "100")
+    p.docs.mkdir()
+    tracker.run_live(p, cfg, md.upto(idx[4]))
+    tracker.run_live(p, cfg, md)
+    tracker.run_live(p, cfg, md)               # repeat run changes nothing
+    trades = pd.read_csv(p.trades)
+    assert list(trades["side"]) == ["BUY"]     # even a 50% fall doesn't make it sell
+    assert trades["date"].iloc[0] == "2026-12-16"
+    units = 4999 / (10 * 1.0005)
+    dash = json.loads(p.dashboard.read_text())
+    assert dash["summary"]["value"] == pytest.approx(units * 11 + units * 0.05, abs=0.02)
+    assert dash["summary"]["start_date"] == "2026-12-15" and dash["summary"]["days"] == 7
+    assert dash["portfolio"]["kind"] == "tracker" and dash["picks"] == []
+    assert notify.summary(tmp_path)[0]

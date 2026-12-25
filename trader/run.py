@@ -15,7 +15,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from . import analysis, data, factors, market, portfolio, universe
+from . import analysis, data, factors, market, portfolio, tracker, universe
 
 ROOT = Path(__file__).resolve().parent.parent
 log = logging.getLogger("trader")
@@ -393,11 +393,19 @@ def main(argv=None) -> int:
         listing.append({"id": port["id"], "name": port["name"], "file": p.dashboard.name})
         try:
             if a.backtest or a.backtest_missing:
+                if cfg.get("tracker"):
+                    continue  # nothing to practise: a tracker makes no choices
                 if a.backtest or not p.backtest.exists():
                     res = run_backtest(p, synthetic=a.synthetic, cfg=cfg)
                     print(port["id"], "practice year:", json.dumps(res["summary"]))
                 continue
-            rc = run_live(p, synthetic=a.synthetic, cfg=cfg)
+            if cfg.get("tracker") and not a.synthetic:
+                rc = tracker.run_live(p, cfg)
+            elif cfg.get("tracker"):
+                listing.pop()  # made-up data has no fund prices
+                continue
+            else:
+                rc = run_live(p, synthetic=a.synthetic, cfg=cfg)
             print(port["id"], json.dumps(json.loads(p.status.read_text())))
         except Exception as exc:  # one portfolio failing must not stop the others
             logging.exception("Portfolio %s failed", port["id"])

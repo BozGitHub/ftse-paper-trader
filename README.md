@@ -60,6 +60,11 @@ Use it to adjust the weights.
   left out). It buys the 5 that rose most, ranked on a blend of their 5-, 10- and 20-day rises.
   Same selling rules and costs, but with a 0.2% spread because smaller companies cost more
   to trade.
+- **C · FTSE 100 tracker**: puts the whole £5,000 into one real FTSE 100 fund (iShares Core
+  FTSE 100, ticker ISF) and leaves it alone. It picks nothing, so it's the score A and B have
+  to beat. Costs are £1 plus a 0.05% spread, with no stamp duty because it's an Irish fund.
+  Dividends go into cash. It was added on 24 December 2026 and backdated to 15 December, the
+  day A started, using the fund's actual prices.
 
 Each portfolio can override any rule in `config.json`. Portfolio A's files live in `data/`,
 the others in `data/<id>/`. The dashboard has a switch at the top.
@@ -69,7 +74,8 @@ the others in `data/<id>/`. The dashboard has a switch at the top.
 The Rankings tab can list every FTSE 350 company from the day's biggest riser to its biggest
 faller (tap a heading to sort by 5 or 20 days, or to flip it). It includes the investment
 trusts that Portfolio B leaves out. It's for looking at only: it isn't used to buy or sell.
-`trader/market.py` makes it at the end of each daily run and saves `docs/market.json`.
+`trader/market.py` makes it at the end of each daily run and saves `docs/market.json`, plus six
+months of closing prices in `docs/prices.json` for the chart that opens when a share is tapped.
 
 ## Layout
 

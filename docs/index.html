@@ -8,8 +8,8 @@
 <title>FTSE Paper Trader</title>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.js"></script>
 <style>
-:root{--bg:#f6f7f9;--card:#fff;--ink:#14181f;--muted:#5f6b7a;--line:#e3e7ec;--up:#0a8f5a;--down:#c8352e;--accent:#2f5bd3;--warn:#b26a00;--chip:#eef1f5}
-@media (prefers-color-scheme:dark){:root{--bg:#0f1419;--card:#171d24;--ink:#e8edf2;--muted:#93a0ae;--line:#26303b;--up:#35c486;--down:#ff6b61;--accent:#7aa2ff;--warn:#f0b04a;--chip:#212a34}}
+:root{--pf0:#257de0;--pf1:#f47230;--pf2:#00b894;--pf3:#f2a600;--bg:#f6f7f9;--card:#fff;--ink:#14181f;--muted:#5f6b7a;--line:#e3e7ec;--up:#0a8f5a;--down:#c8352e;--accent:#2f5bd3;--warn:#b26a00;--chip:#eef1f5}
+@media (prefers-color-scheme:dark){:root{--pf0:#338ced;--pf1:#e76624;--pf2:#00a888;--pf3:#d28e05;--bg:#0f1419;--card:#171d24;--ink:#e8edf2;--muted:#93a0ae;--line:#26303b;--up:#35c486;--down:#ff6b61;--accent:#7aa2ff;--warn:#f0b04a;--chip:#212a34}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;padding-bottom:calc(72px + env(safe-area-inset-bottom))}
 header{padding:calc(14px + env(safe-area-inset-top)) 16px 6px}
@@ -51,6 +51,11 @@ th{color:var(--muted);font-weight:500;border-top:0}
 .rk td:nth-child(2),.rk th:nth-child(2){text-align:left}
 .rk th button{font:inherit;color:inherit;background:none;border:0;padding:8px 0 8px 8px;margin:-8px 0;cursor:pointer}.rk th.on{color:var(--ink);font-weight:600}
 .rk .tk{font-weight:700}.rk .nm{display:block;font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sh{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;text-align:left;width:100%;cursor:pointer;display:block;overflow:hidden}
+.mv{font-size:11.5px;font-weight:600;white-space:nowrap}
+.rk tr.detail td{text-align:left;color:var(--ink);padding:4px 2px 14px;border-top:0}
+.pricebox{height:170px;margin:6px 0}
+.key{display:flex;align-items:center;gap:8px;padding:5px 0}.key i{width:16px;height:3px;border-radius:2px;flex:none}.key span:last-child{margin-left:auto;font-variant-numeric:tabular-nums}
 .rk tr.top td{background:color-mix(in srgb,var(--accent) 9%,transparent)}
 nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
 nav button{flex:1;background:none;border:0;color:var(--muted);font:inherit;font-size:11px;padding:6px 0;display:flex;flex-direction:column;align-items:center;gap:2px}
@@ -71,16 +76,18 @@ canvas{max-height:230px}
       <div class="muted small">Portfolio value</div>
       <div class="big" id="value">–</div>
       <div id="ret" class="small"></div>
+      <div id="today" class="small" style="border-top:1px solid var(--line);margin-top:10px;padding-top:10px"></div>
       <div class="grid" style="margin-top:12px">
         <div class="stat"><div class="l" id="idxlabel">Index equivalent</div><div class="v" id="ftse">–</div></div>
-        <div class="stat"><div class="l">Average FTSE share</div><div class="v" id="avgshare">–</div></div>
+        <div class="stat" id="avgstat"><div class="l">Average FTSE share</div><div class="v" id="avgshare">–</div></div>
         <div class="stat"><div class="l">Holdings</div><div class="v" id="nhold">–</div></div>
         <div class="stat"><div class="l">Cash</div><div class="v" id="cash">–</div></div>
         <div class="stat"><div class="l">Dividends received</div><div class="v" id="divs">–</div></div>
         <div class="stat"><div class="l">Costs paid</div><div class="v" id="costs">–</div></div>
       </div>
     </div>
-    <div class="card"><div class="row"><b>Our picks vs the market</b><span class="muted small" id="since"></span></div><canvas id="chart"></canvas><div id="chart-empty" class="empty" style="display:none">The chart fills in after a couple of trading days.</div></div>
+    <div class="card"><div class="row"><b id="charttitle">Our picks vs the market</b><span class="muted small" id="since"></span></div><canvas id="chart"></canvas><div id="chart-empty" class="empty" style="display:none">The chart fills in after a couple of trading days.</div></div>
+    <div class="card" id="allcard" style="display:none"><b>All portfolios side by side</b><div style="height:210px;margin-top:6px"><canvas id="allchart"></canvas></div><div id="allkey" class="small" style="margin-top:8px"></div></div>
     <h2>Spread across industries</h2>
     <div class="card" id="sectors"></div>
     <h2>Orders for next market open</h2>
@@ -88,9 +95,9 @@ canvas{max-height:230px}
   </section>
 
   <section class="view" id="v-holdings"><h2>Holdings</h2><div class="card" id="holdings"></div>
-    <h2>How each pick did</h2>
+    <div id="picksec"><h2>How each pick did</h2>
     <div class="banner note">Where each pick finished among all the shares tracked over the same days it was held (1 = best). A good score system should put most picks in the top half.</div>
-    <div class="card" id="picks"></div></section>
+    <div class="card" id="picks"></div></div></section>
 
   <section class="view" id="v-rank">
     <h2 id="rank-title">Rankings</h2>
@@ -127,8 +134,9 @@ const cls = v => v > 0 ? "up" : v < 0 ? "down" : "";
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const FACTORS = [["trend","Trend"],["momentum","Momentum"],["elliott","Elliott Wave"],["relative_strength","vs FTSE"],["value","Value/dividend"],["volatility","Steadiness"]];
 const charts = {};
-let INDEX = "FTSE 100";
+let INDEX = "FTSE 100", TRACKER = false;
 let MARKET = null;  // the day's league table, docs/market.json
+let PRICES = null;  // six months of closes, docs/prices.json, loaded when a share is first tapped
 
 document.querySelectorAll("nav button").forEach(b => b.onclick = () => {
   document.querySelectorAll("nav button").forEach(x => x.classList.toggle("on", x === b));
@@ -145,7 +153,7 @@ function lineChart(id, hist, label) {
     data: {labels: hist.map(h => h.date), datasets: [
       {label: label || "Portfolio", data: hist.map(h => h.value), borderColor: c("--accent"), borderWidth: 2, pointRadius: 0, tension: .2},
       {label: INDEX, data: hist.map(h => h.ftse_value), borderColor: c("--muted"), borderWidth: 1.5, borderDash: [4, 4], pointRadius: 0, tension: .2},
-      {label: "Avg share", data: hist.map(h => h.avg_share_value ?? null), borderColor: c("--warn"), borderWidth: 1.5, borderDash: [2, 3], pointRadius: 0, tension: .2},
+      ...(TRACKER ? [] : [{label: "Avg share", data: hist.map(h => h.avg_share_value ?? null), borderColor: c("--warn"), borderWidth: 1.5, borderDash: [2, 3], pointRadius: 0, tension: .2}]),
     ]},
     options: {responsive: true, maintainAspectRatio: false, interaction: {mode: "index", intersect: false},
       plugins: {legend: {labels: {color: c("--muted"), boxWidth: 12}}, tooltip: {callbacks: {label: x => x.dataset.label + ": " + gbp(x.parsed.y)}}},
@@ -162,19 +170,24 @@ function facBars(r) {
 function render(d) {
   const s = d.summary, st = d.status || {};
   INDEX = (d.portfolio && d.portfolio.index_name) || "FTSE 100";
+  TRACKER = !!d.portfolio && d.portfolio.kind === "tracker";
+  $("avgstat").style.display = TRACKER ? "none" : "";
+  $("picksec").style.display = TRACKER ? "none" : "";
+  $("charttitle").textContent = TRACKER ? "Tracker vs the index" : "Our picks vs the market";
   $("idxlabel").textContent = INDEX + " equivalent";
-  $("rank-title").textContent = `All ${d.ranking.length} shares, ranked`;
+  $("rank-title").textContent = TRACKER ? "Nothing to rank: a tracker owns the whole index" : `All ${d.ranking.length} shares, ranked`;
   // status
   let html = "";
   if (st.ok === false) html += `<div class="banner bad"><b>Last run had a problem</b> — no new trades were decided.<br>${(st.problems || []).slice(0, 4).map(esc).join("<br>")}</div>`;
-  html += `<div class="banner note">Prices to ${esc(st.last_date || "–")} close · updated ${st.run_at ? new Date(st.run_at).toLocaleString("en-GB", {dateStyle: "medium", timeStyle: "short"}) : "–"} · ${st.valid ?? "–"}/${st.universe ?? "–"} shares with good data</div>`;
+  html += `<div class="banner note">Prices to ${esc(st.last_date || "–")} close · updated ${st.run_at ? new Date(st.run_at).toLocaleString("en-GB", {dateStyle: "medium", timeStyle: "short"}) : "–"}${TRACKER ? "" : ` · ${st.valid ?? "–"}/${st.universe ?? "–"} shares with good data`}</div>`;
   $("status").innerHTML = html;
 
   // overview
   $("value").textContent = gbp(s.value);
   const diff = s.return_pct - s.ftse_return_pct;
   const diffA = s.return_pct - s.avg_share_return_pct;
-  $("ret").innerHTML = `<span class="${cls(s.return_pct)}">${pct(s.return_pct)}</span> since ${esc(s.start_date || "start")}<br>vs ${INDEX} (${pct(s.ftse_return_pct)}): <span class="${cls(diff)}">${diff >= 0 ? "ahead" : "behind"} ${Math.abs(diff).toFixed(2)} pts</span><br>vs average share (${pct(s.avg_share_return_pct)}): <span class="${cls(diffA)}">${diffA >= 0 ? "ahead" : "behind"} ${Math.abs(diffA).toFixed(2)} pts</span>`;
+  $("ret").innerHTML = `<span class="${cls(s.return_pct)}">${pct(s.return_pct)}</span> since ${esc(s.start_date || "start")}<br>vs ${INDEX} (${pct(s.ftse_return_pct)}): <span class="${cls(diff)}">${diff >= 0 ? "ahead" : "behind"} ${Math.abs(diff).toFixed(2)} pts</span>` + (TRACKER ? `<br><span class="muted">One fund that holds every FTSE 100 company. No picking, so this is the score A and B have to beat. It collects dividends, which the index figure leaves out.</span>` : `<br>vs average share (${pct(s.avg_share_return_pct)}): <span class="${cls(diffA)}">${diffA >= 0 ? "ahead" : "behind"} ${Math.abs(diffA).toFixed(2)} pts</span>`);
+  $("today").innerHTML = todayHtml(d);
   $("ftse").textContent = gbp(s.ftse_value);
   $("avgshare").textContent = gbp(s.avg_share_value);
   $("nhold").textContent = s.holdings + " of " + d.rules.top_n;
@@ -195,7 +208,7 @@ function render(d) {
   $("sectors").innerHTML = sec.length ? sec.map(([k, v]) => {
     const p = v / s.value * 100;
     return `<div class="item"><div class="row"><span>${esc(k)}</span><span>${gbp(v)} · ${p.toFixed(1)}%</span></div><div class="bar"><i style="width:${Math.min(100, p)}%"></i></div></div>`;
-  }).join("") + `<div class="muted small" style="margin-top:8px">At most ${d.rules.max_per_sector} shares from any one sector.</div>`
+  }).join("") + (TRACKER ? "" : `<div class="muted small" style="margin-top:8px">At most ${d.rules.max_per_sector} shares from any one sector.</div>`)
     : `<div class="empty">Nothing held yet.</div>`;
 
   $("pending").innerHTML = (d.pending || []).length ? d.pending.map(o =>
@@ -206,7 +219,7 @@ function render(d) {
   $("holdings").innerHTML = d.holdings.length ? d.holdings.map(h => `
     <div class="item"><div class="row"><span class="name">${esc(h.name)}</span><span>${gbp(h.value)}</span></div>
     <div class="row small"><span class="muted">${esc(h.epic)} · ${h.units} @ ${gbp(h.entry_price)} on ${esc(h.entry_date)}</span><span class="${cls(h.pnl)}">${gbp(h.pnl)} (${pct(h.pnl_pct)})</span></div>
-    <div style="margin-top:5px"><span class="chip">${esc(h.sector)}</span>${h.entry_rank ? `<span class="chip">bought at #${h.entry_rank}</span>` : ""}${h.rank ? `<span class="chip">now #${h.rank}${h.rank > d.rules.keep_rank ? " ⚠" : ""}</span>` : ""}${h.score != null ? `<span class="chip">score ${Math.round(h.score)}</span>` : ""}<span class="chip">${reviewIn(h, d)}</span>${h.wave ? `<span class="chip">${esc(h.wave)}</span>` : ""}</div></div>`).join("")
+    <div style="margin-top:5px"><span class="chip">${esc(h.sector)}</span>${h.entry_rank && !TRACKER ? `<span class="chip">bought at #${h.entry_rank}</span>` : ""}${h.rank ? `<span class="chip">now #${h.rank}${h.rank > d.rules.keep_rank ? " ⚠" : ""}</span>` : ""}${h.score != null ? `<span class="chip">score ${Math.round(h.score)}</span>` : ""}<span class="chip">${TRACKER ? "kept for good" : reviewIn(h, d)}</span>${h.wave ? `<span class="chip">${esc(h.wave)}</span>` : ""}</div></div>`).join("")
     : `<div class="empty">No shares held yet. The first buys happen at the market open after the first run.</div>`;
 
   $("picks").innerHTML = picksHtml(d.picks);
@@ -218,7 +231,8 @@ function render(d) {
   const modeKey = "rankmode" + idx;
   let mode = localStorage.getItem(modeKey) || (idx === "350" ? "day" : "score");
   if (!movers.length) mode = "score";
-  $("rankmode").style.display = movers.length ? "" : "none";
+  else if (TRACKER) mode = "day";
+  $("rankmode").style.display = movers.length && !TRACKER ? "" : "none";
   let sortBy = "day", dir = -1;
   const drawDay = () => {
     const q = $("q").value.toLowerCase(), ind = $("ind").value;
@@ -230,12 +244,12 @@ function render(d) {
     const day = new Date(MARKET.date + "T12:00:00").toLocaleDateString("en-GB", {weekday: "long", day: "numeric", month: "long"});
     const mv = MARKET.indexes[idx], miss = idx === "350" ? MARKET.missing : [];
     $("rank-title").textContent = `FTSE ${idx} at the close, ${day}`;
-    $("daynote").innerHTML = `<div class="banner note">${mv == null ? "" : `Index <b class="${cls(mv)}">${pct(mv)}</b> · `}<span class="up">${up} up</span> · <span class="down">${down} down</span> · ${movers.length - up - down} unchanged. Tap a heading to sort, tap again to flip.${miss.length ? ` Left out, no reliable price: ${miss.slice(0, 8).map(esc).join(", ")}${miss.length > 8 ? ` and ${miss.length - 8} more` : ""}.` : ""}</div>`;
+    $("daynote").innerHTML = `<div class="banner note">${mv == null ? "" : `Index <b class="${cls(mv)}">${pct(mv)}</b> · `}<span class="up">${up} up</span> · <span class="down">${down} down</span> · ${movers.length - up - down} unchanged. Tap a heading to sort, tap again to flip. Tap a share for its chart.${miss.length ? ` Left out, no reliable price: ${miss.slice(0, 8).map(esc).join(", ")}${miss.length > 8 ? ` and ${miss.length - 8} more` : ""}.` : ""}</div>`;
     const cell = v => v == null ? `<td class="muted">–</td>` : `<td class="${cls(v)}">${v > 0 ? "+" : ""}${Number(v).toFixed(1)}%</td>`;
     const head = (k, n) => `<th class="${sortBy === k ? "on" : ""}" aria-sort="${sortBy !== k ? "none" : dir < 0 ? "descending" : "ascending"}"><button data-k="${k}">${n}${sortBy === k ? (dir < 0 ? " ↓" : " ↑") : ""}</button></th>`;
     $("ranking").innerHTML = rows.length ? `<table class="rk"><colgroup><col class="c1"><col><col class="cn"><col class="cn"><col class="cn"></colgroup><tr><th>#</th><th>Share</th>${head("day", "Day")}${head("week", "5d")}${head("month", "20d")}</tr>` +
       rows.map(([r, i]) => `<tr class="${held.has(r.epic) ? "top" : ""}"><td>${i}</td>
-        <td><span class="tk">${esc(r.epic)}</span> <span class="muted small">${quote(r)}</span>${held.has(r.epic) ? ' <span class="chip">held</span>' : ""}<span class="nm">${esc(r.name)}</span></td>
+        <td>${shareButton(r, `<span class="muted small">${quote(r.price, r.currency)}</span>${held.has(r.epic) ? ' <span class="chip">held</span>' : ""}`)}</td>
         ${cell(r.day)}${cell(r.week)}${cell(r.month)}</tr>`).join("") + `</table>`
       : `<div class="empty">No matches.</div>`;
     $("ranking").querySelectorAll("th button").forEach(b => b.onclick = () => {
@@ -246,16 +260,17 @@ function render(d) {
   const drawRank = () => {
     if (mode === "day") return drawDay();
     $("rank-title").textContent = scoreTitle;
-    $("daynote").innerHTML = "";
+    $("daynote").innerHTML = d.ranking.length ? `<div class="banner note">${d.ranking.some(r => "prev_rank" in r) ? `<span class="up">▲</span> <span class="down">▼</span> places moved since the trading day before. ` : ""}Tap a share for its chart and score.</div>` : "";
     const q = $("q").value.toLowerCase(), ind = $("ind").value;
     const rows = d.ranking.filter(r => (!ind || r.industry === ind) && (!q || (r.name + " " + r.epic).toLowerCase().includes(q)));
     const cell = v => v == null ? `<td class="muted">–</td>` : `<td class="${cls(v)}">${v > 0 ? "+" : ""}${Number(v).toFixed(1)}%</td>`;
     $("ranking").innerHTML = rows.length ? `<table class="rk"><colgroup><col class="c1"><col><col class="cn"><col class="cn"><col class="cn"></colgroup><tr><th>#</th><th>Share</th><th>5d</th><th>10d</th><th>20d</th></tr>` +
       rows.map(r => { const i = d.ranking.indexOf(r) + 1; return `<tr class="${i <= d.rules.top_n ? "top" : ""}"><td>${i}</td>
-        <td><span class="tk">${esc(r.epic)}</span>${r.held ? ' <span class="chip">held</span>' : ""}<span class="nm">${esc(r.name)}</span></td>
+        <td>${shareButton(r, `${placesMoved(r, i)}${r.held ? ' <span class="chip">held</span>' : ""}`)}</td>
         ${cell(r.rise5)}${cell(r.rise10)}${cell(r.rise20)}</tr>`; }).join("") + `</table>`
       : `<div class="empty">No matches.</div>`;
   };
+  $("ranking").onclick = e => { const b = e.target.closest(".sh"); if (b) toggleShare(b, d); };
   const setMode = m => {
     mode = m;
     $("rankmode").querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.m === m));
@@ -292,28 +307,150 @@ function render(d) {
   } else $("bt").innerHTML = `<div class="empty">No practice run yet.</div>`;
 }
 
-function quote(r) {
-  const n = dp => Number(r.price).toLocaleString("en-GB", {minimumFractionDigits: dp, maximumFractionDigits: dp});
-  if (r.currency === "GBp" || r.currency === "GBX") return n(r.price < 1000 ? 1 : 0) + "p";
-  return ({GBP: "£", USD: "$", EUR: "€"}[r.currency] || "") + n(2);
+const inPence = cur => cur === "GBp" || cur === "GBX";
+function quote(price, cur) {
+  const n = dp => Number(price).toLocaleString("en-GB", {minimumFractionDigits: dp, maximumFractionDigits: dp});
+  if (inPence(cur)) return n(price < 1000 ? 1 : 0) + "p";
+  return ({GBP: "£", USD: "$", EUR: "€"}[cur] || "") + n(2);
 }
+const longDay = date => new Date(date + "T12:00:00").toLocaleDateString("en-GB", {weekday: "long", day: "numeric", month: "long"});
+const signedGbp = v => (v > 0 ? "+" : v < 0 ? "−" : "") + gbp(Math.abs(v));
+
+// The latest trading day: pounds up or down, and which holding did most of it
+function todayHtml(d) {
+  const h = d.history;
+  if (h.length < 2) return "The first daily change shows after two trading days.";
+  const now = h[h.length - 1], was = h[h.length - 2];
+  const change = now.value - was.value;
+  let html = `<div class="muted">${longDay(now.date)}</div><b class="${cls(change)}" style="font-size:17px">${signedGbp(change)} (${pct(change / was.value * 100)})</b> <span class="muted">${INDEX} ${pct((now.ftse_value / was.ftse_value - 1) * 100)}</span>`;
+  const t = d.today || [];
+  if (t.length > 1) {
+    const best = t[0], worst = t[t.length - 1];
+    const who = x => `${esc(x.name)}${x.sold ? " (sold)" : ""} <span class="${cls(x.pounds)}">${signedGbp(x.pounds)}</span>`;
+    if (best.pounds > 0) html += `<br>Helped most: ${who(best)}`;
+    if (worst.pounds < 0) html += `<br>Hurt most: ${who(worst)}`;
+  }
+  return html;
+}
+
+function shareButton(r, extra) {
+  return `<button class="sh" data-e="${esc(r.epic)}" aria-expanded="false"><span class="tk">${esc(r.epic)}</span> ${extra}<span class="nm">${esc(r.name)}</span></button>`;
+}
+function placesMoved(r, rank) {
+  if (!("prev_rank" in r)) return "";
+  if (r.prev_rank == null) return `<span class="mv muted">new</span>`;
+  const m = r.prev_rank - rank;
+  return m ? `<span class="mv ${cls(m)}">${m > 0 ? "▲" : "▼"}${Math.abs(m)}</span>` : `<span class="mv muted">=</span>`;
+}
+
+// Why the bot scores a share as it does
+function whyHtml(epic, d) {
+  if (TRACKER) return "";
+  const i = d.ranking.findIndex(r => r.epic === epic), r = d.ranking[i];
+  if (!r) return `<div class="muted small">This portfolio doesn't score this share: it's a fund, not in this index, or too new to judge.</div>`;
+  const total = Object.values(d.weights).reduce((a, b) => a + b, 0);
+  const bar = (name, v) => `<div class="fac"><span class="muted">${name}</span><div class="bar"><i style="width:${v}%"></i></div><span>${Math.round(v)}</span></div>`;
+  let bars, note;
+  if ("mv5" in d.weights) {
+    // same sum as the bot: the share of companies this one beat (ties count half)
+    const beat = k => {
+      const all = d.ranking.map(x => x[k]).filter(v => v != null);
+      if (r[k] == null) return 50;
+      return (all.filter(v => v < r[k]).length + (all.filter(v => v === r[k]).length + 1) / 2) / all.length * 100;
+    };
+    bars = [5, 10, 20].map(n => bar(`${n} days ${r["rise" + n] == null ? "" : pct(r["rise" + n]).replace(/(\.\d)\d%/, "$1%")}`, beat("rise" + n))).join("");
+    note = "Each bar is how its rise ranks against the others: 100 is the biggest riser. The score is the average of the three.";
+  } else {
+    bars = FACTORS.filter(([k]) => d.weights[k]).map(([k, n]) => bar(`${n} <span style="opacity:.75">${Math.round(d.weights[k] / total * 100)}%</span>`, r[k] ?? 50)).join("");
+    note = `The percentages are how much each part counts.${r.wave ? ` Elliott Wave reading: ${esc(r.wave)} (a rough guess).` : ""}`;
+  }
+  return `<div style="margin-top:8px"><b>Score ${Math.round(r.score)}</b> <span class="muted">· ranked #${i + 1} of ${d.ranking.length}</span></div>${bars}<div class="muted small">${note}</div>`;
+}
+
+async function toggleShare(b, d) {
+  const row = b.closest("tr"), wasOpen = b.getAttribute("aria-expanded") === "true";
+  $("ranking").querySelectorAll("tr.detail").forEach(x => x.remove());
+  $("ranking").querySelectorAll(".sh").forEach(x => x.setAttribute("aria-expanded", "false"));
+  if (charts.price) { charts.price.destroy(); delete charts.price; }
+  if (wasOpen) return;
+  b.setAttribute("aria-expanded", "true");
+  const epic = b.dataset.e, tr = document.createElement("tr");
+  tr.className = "detail";
+  tr.innerHTML = `<td colspan="${row.children.length}"><div class="small" id="pricehead"></div><div class="pricebox"><canvas id="price"></canvas></div>${whyHtml(epic, d)}</td>`;
+  row.after(tr);
+  if (!PRICES) PRICES = await fetch("prices.json?t=" + Date.now()).then(r => r.ok ? r.json() : null).catch(() => null);
+  if (!tr.isConnected) return;  // closed again while loading
+  const all = PRICES && PRICES.close[epic];
+  const pts = all ? PRICES.dates.map((x, i) => [x, all[i]]).filter(p => p[1] != null) : [];
+  if (pts.length < 2) {
+    tr.querySelector(".pricebox").remove();
+    $("pricehead").innerHTML = `<span class="muted">No price history for this share yet.</span>`;
+    return;
+  }
+  const cur = PRICES.currency[epic], css = getComputedStyle(document.documentElement), c = n => css.getPropertyValue(n).trim();
+  const ch = (pts[pts.length - 1][1] / pts[0][1] - 1) * 100;
+  // holdings are kept in pounds, so the bought line only fits shares quoted in pence or pounds
+  const h = d.holdings.find(x => x.epic === epic), k = inPence(cur) ? 100 : cur === "GBP" ? 1 : 0;
+  const bought = h && k ? h.entry_price * k : null;
+  const since = new Date(pts[0][0]).toLocaleDateString("en-GB", {day: "numeric", month: "long"});
+  $("pricehead").innerHTML = `Closing price <b>${quote(pts[pts.length - 1][1], cur)}</b> · <span class="${cls(ch)}">${pct(ch)}</span> since ${since}${bought ? `<br><span class="muted">Dashed line: bought at ${quote(bought, cur)}</span>` : ""}`;
+  const line = (label, data, extra) => ({label, data, pointRadius: 0, borderWidth: 2, tension: 0, ...extra});
+  charts.price = new Chart($("price"), {type: "line",
+    data: {labels: pts.map(p => p[0]), datasets: [line("Close", pts.map(p => p[1]), {borderColor: c("--accent")}),
+      ...(bought ? [line("Bought at", pts.map(() => bought), {borderColor: c("--muted"), borderWidth: 1.5, borderDash: [4, 4]})] : [])]},
+    options: {responsive: true, maintainAspectRatio: false, animation: false, interaction: {mode: "index", intersect: false},
+      plugins: {legend: {display: false}, tooltip: {callbacks: {label: x => x.dataset.label + ": " + quote(x.parsed.y, cur)}}},
+      scales: {x: {ticks: {color: c("--muted"), maxTicksLimit: 4, maxRotation: 0, callback(v) { return new Date(this.getLabelForValue(v)).toLocaleDateString("en-GB", {day: "numeric", month: "short"}); }}, grid: {display: false}},
+               y: {ticks: {color: c("--muted"), maxTicksLimit: 5, callback: v => quote(v, cur)}, grid: {color: c("--line")}}}}});
+}
+
+// Every portfolio's pot since its own first day. The tracker is the yardstick; until it has
+// data, the FTSE 100 index stands in for it.
+function drawAll(list, all) {
+  const on = list.map((x, i) => ({...x, d: all[x.id], colour: `--pf${i % 4}`})).filter(x => x.d && x.d.history.length > 1);
+  $("allcard").style.display = on.length > 1 ? "" : "none";
+  if (on.length < 2) return;
+  const css = getComputedStyle(document.documentElement), c = n => css.getPropertyValue(n).trim();
+  const lines = on.map(x => ({name: x.name, colour: c(x.colour), start: x.d.history[0].date, at: Object.fromEntries(x.d.history.map(h => [h.date, h.value])), tracker: (x.d.portfolio || {}).kind === "tracker"}));
+  if (!lines.some(l => l.tracker)) {
+    const a = on.find(x => ((x.d.portfolio || {}).index || "100") === "100");
+    if (a) lines.push({name: "FTSE 100 index", colour: c("--muted"), dash: [4, 4], start: a.d.history[0].date, at: Object.fromEntries(a.d.history.map(h => [h.date, h.ftse_value]))});
+  }
+  const dates = [...new Set(lines.flatMap(l => Object.keys(l.at)))].sort();
+  if (charts.all) charts.all.destroy();
+  charts.all = new Chart($("allchart"), {type: "line",
+    data: {labels: dates, datasets: lines.map(l => ({label: l.name, data: dates.map(x => l.at[x] ?? null), borderColor: l.colour, backgroundColor: l.colour, borderDash: l.dash || [], borderWidth: 2, pointRadius: 0, tension: 0, spanGaps: true}))},
+    options: {responsive: true, maintainAspectRatio: false, interaction: {mode: "index", intersect: false},
+      plugins: {legend: {display: false}, tooltip: {callbacks: {label: x => x.dataset.label + ": " + gbp(x.parsed.y)}}},
+      scales: {x: {ticks: {color: c("--muted"), maxTicksLimit: 4, maxRotation: 0, callback(v) { return new Date(this.getLabelForValue(v)).toLocaleDateString("en-GB", {day: "numeric", month: "short"}); }}, grid: {display: false}},
+               y: {ticks: {color: c("--muted"), maxTicksLimit: 5, callback: v => "£" + v.toLocaleString("en-GB")}, grid: {color: c("--line")}}}}});
+  const last = l => { const k = Object.keys(l.at).sort(); return l.at[k[k.length - 1]]; };
+  const starts = [...new Set(lines.map(l => l.start))].sort();
+  $("allkey").innerHTML = [...lines].sort((a, b) => last(b) - last(a)).map(l => { const r = (last(l) / l.at[l.start] - 1) * 100;
+    return `<div class="key"><i style="background:${l.colour}"></i><span>${esc(l.name)}</span><span>${gbp(last(l))} <span class="${cls(r)}">${pct(r)}</span></span></div>`; }).join("") +
+    (starts.length > 1 ? `<div class="muted">Each began with £5,000. ${lines.filter(l => l.start !== starts[0]).map(l => `${esc(l.name.split(" · ")[0])} began ${new Date(l.start).toLocaleDateString("en-GB", {day: "numeric", month: "long"})}`).join(", ")}, the rest ${new Date(starts[0]).toLocaleDateString("en-GB", {day: "numeric", month: "long"})}.</div>` : "");
+}
+
 function reviewIn(h, d) {
   const days = d.history.filter(x => x.date > h.review_from).length;
   const left = d.rules.hold_days - days;
   return left > 0 ? `review in ${left} days` : "review today";
 }
+const mean = (list, k) => list.reduce((a, p) => a + p[k], 0) / list.length;
 function avgFinish(picks) {
   const f = (picks || []).filter(p => p.finish);
-  return f.length ? "#" + Math.round(f.reduce((a, p) => a + p.finish, 0) / f.length) + " of 100" : "–";
+  return f.length ? "#" + Math.round(mean(f, "finish")) + " of " + Math.round(mean(f, "of")) : "–";
 }
 function picksHtml(picks) {
   if (!picks || !picks.length) return `<div class="empty">No picks yet.</div>`;
-  return `<div class="muted small">Average finish: <b>${avgFinish(picks)}</b> (50 = no better than chance)</div>` + picks.map(p => `
+  const f = picks.filter(p => p.finish);
+  return `<div class="muted small">Average finish: <b>${avgFinish(picks)}</b>${f.length ? ` (${Math.round((mean(f, "of") + 1) / 2)} = no better than chance)` : ""}</div>` + picks.map(p => `
     <div class="item"><div class="row"><span class="name">${esc(p.name)}</span><span class="${cls(p.return_pct)}">${pct(p.return_pct)}</span></div>
     <div class="row small"><span class="muted">${esc(p.bought)} → ${p.open ? "still held" : esc(p.sold)}</span><span>${p.finish ? `finished <b>#${p.finish}</b> of ${p.of}` : ""}</span></div>
     ${p.reason_sold ? `<div class="muted small">${esc(p.reason_sold)}</div>` : ""}</div>`).join("");
 }
 
+const lastBand = b => b === "51-100" && INDEX !== "FTSE 100" ? "51 and below" : b;
 function outcomeHtml(o, key) {
   if (!o || !o.bands || !o.bands.length || !(o.matured && o.matured["5"] && o.matured["5"].rows)) return `<div class="card empty">No results yet — the first 5-day results appear a week after the first run.</div>`;
   let h = "";
@@ -324,8 +461,8 @@ function outcomeHtml(o, key) {
     const rb = (o.rank_bands || []).filter(b => b.horizon === hz);
     h += `<div class="card"><b>Top 5 vs the rest · ${hz} trading days later</b> <span class="muted small">· ${m.days} days</span>
       <table><tr><th>Rank</th><th>Avg</th><th>vs avg share</th><th>Beat avg</th><th>n</th></tr>
-      ${rb.map(r => `<tr><td>${r.band}${r.small_sample ? " *" : ""}</td><td class="${cls(r.avg_return_pct)}">${pct(r.avg_return_pct)}</td><td class="${cls(r.vs_avg_share_pct)}">${pct(r.vs_avg_share_pct)}</td><td>${r.beat_avg_pct ?? "–"}%</td><td>${r.n}</td></tr>`).join("")}
-      </table><div class="muted small">If the score works, returns should fall steadily from Top 5 down to 51–100.</div></div>
+      ${rb.map(r => `<tr><td>${lastBand(r.band)}${r.small_sample ? " *" : ""}</td><td class="${cls(r.avg_return_pct)}">${pct(r.avg_return_pct)}</td><td class="${cls(r.vs_avg_share_pct)}">${pct(r.vs_avg_share_pct)}</td><td>${r.beat_avg_pct ?? "–"}%</td><td>${r.n}</td></tr>`).join("")}
+      </table><div class="muted small">If the score works, returns should fall steadily from Top 5 down to the lowest ranks.</div></div>
       <div class="card"><b>By score · ${hz} trading days later</b>
       <table><tr><th>Score</th><th>Avg</th><th>vs FTSE</th><th>Rose</th><th>n</th></tr>
       ${rows.map(r => `<tr><td>${r.band}${r.small_sample ? " *" : ""}</td><td class="${cls(r.avg_return_pct)}">${pct(r.avg_return_pct)}</td><td class="${cls(r.vs_ftse_pct)}">${pct(r.vs_ftse_pct)}</td><td>${r.hit_rate_pct ?? "–"}%</td><td>${r.n}</td></tr>`).join("")}
@@ -341,22 +478,23 @@ function outcomeHtml(o, key) {
   return h;
 }
 
-function load(file) {
-  const market = fetch("market.json?t=" + Date.now()).then(r => r.ok ? r.json() : null).catch(() => null);
-  fetch(file + "?t=" + Date.now()).then(r => r.json()).then(async d => { MARKET = await market; render(d); }).catch(e => {
-    $("status").innerHTML = `<div class="banner bad">Couldn't load data yet. The first daily run creates it. (${esc(e.message)})</div>`;
-  });
-}
-fetch("portfolios.json?t=" + Date.now()).then(r => r.ok ? r.json() : []).catch(() => []).then(list => {
+const getJson = file => fetch(file + "?t=" + Date.now()).then(r => { if (!r.ok) throw new Error(file + " isn't there"); return r.json(); });
+const market = getJson("market.json").catch(() => null);
+getJson("portfolios.json").catch(() => []).then(list => {
   if (!list.length) list = [{id: "a", name: "Portfolio", file: "data.json"}];
   let cur = localStorage.getItem("pf") || list[0].id;
   if (!list.find(x => x.id === cur)) cur = list[0].id;
+  const files = Object.fromEntries(list.map(x => [x.id, getJson(x.file)]));
   const draw = () => {
     $("switch").innerHTML = list.length > 1 ? list.map(x => `<button data-id="${x.id}" class="${x.id === cur ? "on" : ""}">${esc(x.name)}</button>`).join("") : "";
     $("switch").querySelectorAll("button").forEach(b => b.onclick = () => { cur = b.dataset.id; try { localStorage.setItem("pf", cur); } catch (e) {} draw(); });
-    load(list.find(x => x.id === cur).file);
+    const id = cur;
+    Promise.all([files[id], market]).then(([d, m]) => { MARKET = m; if (id === cur) render(d); }).catch(e => {
+      $("status").innerHTML = `<div class="banner bad">Couldn't load data yet. The first daily run creates it. (${esc(e.message)})</div>`;
+    });
   };
   draw();
+  Promise.all(list.map(x => files[x.id].catch(() => null))).then(ds => drawAll(list, Object.fromEntries(list.map((x, i) => [x.id, ds[i]]))));
 });
 </script>
 </body>

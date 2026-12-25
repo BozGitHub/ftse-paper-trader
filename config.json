@@ -41,6 +41,20 @@
       },
       "spread_pct": 0.002,
       "use_fundamentals": false
+    },
+    {
+      "id": "c",
+      "name": "C \u00b7 FTSE 100 tracker",
+      "index": "100",
+      "start_date": "2026-12-15",
+      "tracker": {
+        "yahoo": "ISF.L",
+        "name": "iShares Core FTSE 100 ETF",
+        "sector": "Index tracker (all FTSE 100 companies)",
+        "industry": "All FTSE 100 companies"
+      },
+      "stamp_duty_pct": 0,
+      "spread_pct": 0.0005
     }
   ]
 }
