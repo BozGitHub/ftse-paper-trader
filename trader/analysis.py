@@ -73,6 +73,23 @@ def summarise(scored: pd.DataFrame) -> dict:
     return result
 
 
+def average_share_line(scores: pd.DataFrame, dividends: pd.DataFrame, start: float) -> pd.Series:
+    """The "average share" yardstick: `start` pounds spread equally over every scored
+    share, rebalanced daily, dividends included.
+
+    Worked out from the closes saved each evening, not from a fresh download. Yahoo
+    sometimes changes old prices afterwards (it did for 21 December 2026), and a wrong
+    old price would book a rise or fall that never happened."""
+    close = scores.drop_duplicates(["date", "symbol"], keep="last").pivot(index="date", columns="symbol", values="close")
+    close.index = pd.to_datetime(close.index)
+    close = close.sort_index().ffill()
+    paid = (dividends.reindex(columns=close.columns).fillna(0.0).cumsum()
+            .reindex(close.index, method="ffill").fillna(0.0).diff().fillna(0.0))
+    r = (close + paid) / close.shift(1) - 1
+    r = r[(r > -0.5) & (r < 1.0)]
+    return start * (1 + r.mean(axis=1).fillna(0.0)).cumprod()
+
+
 def day_moves(positions: dict, trades: list[dict], md, d) -> list[dict]:
     """How many pounds each share made or lost on day `d`, best first. Together they
     add up to the portfolio's change that day: price moves, dividends and costs."""

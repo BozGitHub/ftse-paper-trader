@@ -181,9 +181,11 @@ def run_live(p: Paths, synthetic: bool = False, cfg: dict | None = None) -> int:
         msgs.extend(f"{d.date()}: {n}" for n in out["notes"])
         last_scores = scores
 
+    scores_df = _read_csv(p.scores)
+    if len(scores_df):
+        _refresh_average_share(p, state, scores_df, md, cfg["starting_cash_gbp"])
     p.state.write_text(json.dumps(state, indent=1, default=float))
 
-    scores_df = _read_csv(p.scores)
     outcome = analysis.summarise(analysis.forward_returns(scores_df, md.close, md.index)) if len(scores_df) else {}
     latest = None
     if len(scores_df):
@@ -192,7 +194,8 @@ def run_live(p: Paths, synthetic: bool = False, cfg: dict | None = None) -> int:
         latest["rank"] = latest["score"].rank(ascending=False, method="first").astype(int)
         earlier = scores_df[scores_df["date"] < ld]
         if len(earlier):  # where each share stood the trading day before
-            before = earlier[earlier["date"] == earlier["date"].max()].set_index("symbol")["score"]
+            before = (earlier[earlier["date"] == earlier["date"].max()]
+                      .drop_duplicates("symbol", keep="last").set_index("symbol")["score"])
             latest["prev_rank"] = before.rank(ascending=False, method="first")
         # attach today's wave labels if we scored today
         if new_days and latest_quality and latest_quality["ok"]:
@@ -210,6 +213,18 @@ def run_live(p: Paths, synthetic: bool = False, cfg: dict | None = None) -> int:
     p.status.write_text(json.dumps(status, indent=1))
     build_dashboard(p, cfg, state, md, umap, latest, outcome, status)
     return 0 if ok else 1
+
+
+def _refresh_average_share(p: Paths, state: dict, scores_df: pd.DataFrame, md, start: float) -> None:
+    """Redo the average-share line for every day so far. It is only a yardstick: cash,
+    holdings and trades don't use it."""
+    line = analysis.average_share_line(scores_df, md.dividends, start)
+    hist = pd.read_csv(p.history)
+    dates = pd.to_datetime(hist["date"])
+    # a day whose data failed the checks has no scores: carry the day before
+    hist["avg_share_value"] = line.reindex(line.index.union(dates)).ffill().reindex(dates).fillna(start).round(2).values
+    hist.to_csv(p.history, index=False)
+    state["avg_share_value"] = float(hist["avg_share_value"].iloc[-1])
 
 
 def _write_failure(p: Paths, why: str, msgs: list) -> int:

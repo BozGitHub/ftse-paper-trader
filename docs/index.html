@@ -160,7 +160,7 @@ function lineChart(id, hist, label) {
       scales: {x: {ticks: {color: c("--muted"), maxTicksLimit: 4, maxRotation: 0, callback(v) { return new Date(this.getLabelForValue(v)).toLocaleDateString("en-GB", {day: "numeric", month: "short", year: "2-digit"}); }}, grid: {display: false}},
                y: {ticks: {color: c("--muted"), callback: v => "£" + v.toLocaleString("en-GB")}, grid: {color: c("--line")}}}}
   });
-  $(id).parentElement.style.height = "250px";
+  $(id).parentElement.style.height = "285px";
 }
 
 function facBars(r) {
@@ -326,7 +326,7 @@ function todayHtml(d) {
   const t = d.today || [];
   if (t.length > 1) {
     const best = t[0], worst = t[t.length - 1];
-    const who = x => `${esc(x.name)}${x.sold ? " (sold)" : ""} <span class="${cls(x.pounds)}">${signedGbp(x.pounds)}</span>`;
+    const who = x => `${esc(x.name)}${x.sold ? " (sold)" : ""} <span class="${cls(x.pounds)}" style="white-space:nowrap">${signedGbp(x.pounds)}</span>`;
     if (best.pounds > 0) html += `<br>Helped most: ${who(best)}`;
     if (worst.pounds < 0) html += `<br>Hurt most: ${who(worst)}`;
   }
@@ -358,7 +358,7 @@ function whyHtml(epic, d) {
       if (r[k] == null) return 50;
       return (all.filter(v => v < r[k]).length + (all.filter(v => v === r[k]).length + 1) / 2) / all.length * 100;
     };
-    bars = [5, 10, 20].map(n => bar(`${n} days ${r["rise" + n] == null ? "" : pct(r["rise" + n]).replace(/(\.\d)\d%/, "$1%")}`, beat("rise" + n))).join("");
+    bars = [5, 10, 20].map(n => bar(`${n} days ${r["rise" + n] == null ? "" : (r["rise" + n] > 0 ? "+" : "") + r["rise" + n].toFixed(1) + "%"}`, beat("rise" + n))).join("");
     note = "Each bar is how its rise ranks against the others: 100 is the biggest riser. The score is the average of the three.";
   } else {
     bars = FACTORS.filter(([k]) => d.weights[k]).map(([k, n]) => bar(`${n} <span style="opacity:.75">${Math.round(d.weights[k] / total * 100)}%</span>`, r[k] ?? 50)).join("");

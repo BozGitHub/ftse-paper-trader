@@ -279,3 +279,14 @@ def test_tracker_buys_once_and_holds(tmp_path):
     assert dash["summary"]["start_date"] == "2026-12-15" and dash["summary"]["days"] == 7
     assert dash["portfolio"]["kind"] == "tracker" and dash["picks"] == []
     assert notify.summary(tmp_path)[0]
+
+
+def test_average_share_ignores_prices_changed_later():
+    """Built from the closes saved each evening, with dividends added."""
+    days = ["2026-12-18", "2026-12-21", "2026-12-22"]
+    saved = pd.DataFrame([{"date": d, "symbol": s, "close": c} for s, cs in
+                          {"A.L": [10.0, 11.0, 11.0], "B.L": [20.0, 20.0, 19.0]}.items() for d, c in zip(days, cs)])
+    saved = pd.concat([saved, saved.iloc[:1]])          # a repeated row must not matter
+    div = pd.DataFrame({"A.L": [0, 0, 0.0], "B.L": [0, 0, 1.0]}, index=pd.to_datetime(days))
+    line = analysis.average_share_line(saved, div, 5000)
+    assert list(line.round(2)) == [5000.0, 5250.0, 5250.0]
