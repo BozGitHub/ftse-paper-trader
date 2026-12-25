@@ -307,3 +307,40 @@ def test_later_price_changes_are_undone():
     assert md.close.at[idx[2], "BAD.L"] == pytest.approx(10.2) and md.adj.at[idx[2], "BAD.L"] == pytest.approx(9.18)
     assert md.close.at[idx[3], "LOST.L"] == 5.0 and md.adj.at[idx[3], "LOST.L"] == pytest.approx(4.5)
     pd.testing.assert_frame_equal(md.close[["SPLIT.L", "FIXED.L", "SAME.L"]], now[["SPLIT.L", "FIXED.L", "SAME.L"]])
+
+
+def test_slow_copies_differ_only_in_the_review_gap():
+    base = json.loads((ROOT / "config.json").read_text())
+    ports = {x["id"]: x for x in base["portfolios"]}
+    slow = [x for x in base["portfolios"] if x.get("pair_of")]
+    assert len(slow) == 2
+    for x in slow:
+        mine, other = run.portfolio_settings(base, x), run.portfolio_settings(base, ports[x["pair_of"]])
+        assert mine.pop("portfolio")["pair_of"] == x["pair_of"]
+        other.pop("portfolio")
+        assert (mine.pop("hold_days"), other.pop("hold_days")) == (120, 20)
+        assert mine == other
+
+
+def test_slow_copy_matches_until_the_first_review(md):
+    ind = factors.indicators(md)
+    values = {}
+    for gap in (20, 120):
+        cfg = {**CFG, "hold_days": gap, "stop_loss_pct": 0.9}
+        state, values[gap] = portfolio.new_state(cfg), []
+        for d in md.dates[-60:]:
+            scores = factors.score_day(md, ind, d, SYMS, {}, cfg["weights"])
+            values[gap].append(portfolio.step(state, md, ind, d, UMAP, cfg, scores)["history"]["value"])
+    assert values[20][:22] == values[120][:22] and values[20] != values[120]
+
+
+def test_a_pair_shares_one_download(tmp_path, monkeypatch, md):
+    calls = []
+    monkeypatch.setattr(data, "download", lambda *a, **k: calls.append(1) or md)
+    run._downloads.clear()
+    p = run.Paths(tmp_path)
+    one = run._prices(["B.L", "A.L"], p, "100")
+    one.close.iloc[-1] = 0.0                       # changing one copy must not touch the next
+    two = run._prices(["A.L", "B.L"], p, "100")
+    assert len(calls) == 1 and (two.close.iloc[-1] > 0).any()
+    run._downloads.clear()

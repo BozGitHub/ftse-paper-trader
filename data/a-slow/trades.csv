@@ -1,0 +1,6 @@
+date,side,symbol,name,sector,units,price,value_gbp,costs_gbp,reason,cash_after
+2026-12-16,BUY,LAND.L,Land Securities,Real Estate Investment Trusts,132.6312,7.12,944.33,6.67,"Bought: ranked #1, score 87: strong trend, good momentum",4049.0
+2026-12-16,BUY,PSON.L,Pearson,Media,72.0866,13.1,944.33,6.67,"Bought: ranked #2, score 79: strong trend, good momentum",3098.0
+2026-12-16,BUY,ULVR.L,Unilever,"Personal Care, Drug and Grocery Stores",18.7108,50.47,944.33,6.67,"Bought: ranked #3, score 79: strong trend, Wave 3 up",2147.0
+2026-12-16,BUY,AUTO.L,Autotrader Group,Software and Computer Services,166.139,5.684,944.33,6.67,"Bought: ranked #4, score 78: strong trend, good momentum",1196.0
+2026-12-16,BUY,EZJ.L,EasyJet,Travel and Leisure,135.2914,6.98,944.33,6.67,"Bought: ranked #5, score 78: strong trend, steady price",245.0

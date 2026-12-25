@@ -1,0 +1,6 @@
+date,side,symbol,name,sector,units,price,value_gbp,costs_gbp,reason,cash_after
+2026-12-18,BUY,RSW.L,Renishaw,Electronic and electrical equipment,16.9828,55.55,943.4,7.6,"Bought: ranked #1, up +14.7% in 5 days, +14.3% in 10, +16.8% in 20",4049.0
+2026-12-18,BUY,RPI.L,Raspberry Pi Holdings,Technology,165.5081,5.7,943.4,7.6,"Bought: ranked #2, up +17.7% in 5 days, +13.0% in 10, +14.7% in 20",3098.0
+2026-12-18,BUY,SCT.L,Softcat,Software and computer services,48.7291,19.36,943.4,7.6,"Bought: ranked #3, up +6.6% in 5 days, +17.8% in 10, +21.3% in 20",2147.0
+2026-12-18,BUY,ONT.L,Oxford Nanopore Technologies,Health care,409.8159,2.302,943.4,7.6,"Bought: ranked #5, up +14.6% in 5 days, +9.9% in 10, +14.5% in 20",1196.0
+2026-12-18,BUY,VOD.L,Vodafone Group,Telecommunications service providers,768.5509,1.2275,943.4,7.6,"Bought: ranked #4, up +10.4% in 5 days, +16.4% in 10, +12.4% in 20",245.0

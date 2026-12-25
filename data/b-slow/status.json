@@ -1,0 +1,14 @@
+{
+ "ok": true,
+ "run_at": "2026-12-24T22:01:07+00:00",
+ "last_date": "2026-12-24",
+ "universe": 268,
+ "valid": 267,
+ "problems": [
+  "AMC.L: under 60 days of history."
+ ],
+ "warnings": [],
+ "messages": [
+  "Constituents unchanged. Constituents unchanged. FTSE 350 without 82 funds: 268 companies."
+ ]
+}

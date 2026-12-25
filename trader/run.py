@@ -6,6 +6,7 @@
 from __future__ import annotations
 
 import argparse
+import copy
 import json
 import logging
 import sys
@@ -48,14 +49,28 @@ class Paths:
 def portfolio_settings(base: dict, port: dict) -> dict:
     """The shared rules in config.json, with this portfolio's own changes on top."""
     cfg = {k: v for k, v in base.items() if k != "portfolios"}
-    cfg.update({k: v for k, v in port.items() if k not in ("id", "name", "index")})
+    cfg.update({k: v for k, v in port.items() if k not in ("id", "name", "index", "pair_of")})
     cfg["portfolio"] = {"id": port["id"], "name": port["name"], "index": port.get("index", "100"),
                         "index_name": INDEX_NAMES[port.get("index", "100")]}
+    if port.get("pair_of"):  # a copy that differs in one rule, compared on the dashboard
+        cfg["portfolio"]["pair_of"] = port["pair_of"]
     return cfg
 
 
 def portfolios(base: dict) -> list[dict]:
     return base.get("portfolios") or [{"id": "a", "name": "FTSE 100 · top 5 by score", "index": "100"}]
+
+
+_downloads: dict = {}
+
+
+def _prices(symbols: list[str], p: Paths, index: str) -> data.MarketData:
+    """Portfolios on the same index share one download per run, so a pair that differs
+    in one rule can't drift apart because Yahoo answered differently the second time."""
+    key = (tuple(sorted(symbols)), index)
+    if key not in _downloads:
+        _downloads[key] = data.download(symbols, p.data, index_symbol=universe.INDEXES[index][2])
+    return copy.deepcopy(_downloads[key])
 
 
 def _load_universe(p: Paths, index: str, refresh: bool) -> tuple[list[dict], str]:
@@ -145,8 +160,7 @@ def run_live(p: Paths, synthetic: bool = False, cfg: dict | None = None) -> int:
     symbols = sorted(set(umap) | set(state["positions"]) | {o["symbol"] for o in state["pending"]})
 
     try:
-        md = data.synthetic(symbols) if synthetic else data.download(
-            symbols, p.data, index_symbol=universe.INDEXES[index][2])
+        md = data.synthetic(symbols) if synthetic else _prices(symbols, p, index)
     except Exception as exc:
         return _write_failure(p, f"Could not download prices: {exc}", msgs)
     if not synthetic:
@@ -408,6 +422,7 @@ def main(argv=None) -> int:
     root = Path(a.root)
     base = json.loads((root / "config.json").read_text())
     ports = [x for x in portfolios(base) if not a.only or x["id"] == a.only]
+    _downloads.clear()
     code, rc = 0, 0
     listing = []
     for port in ports:

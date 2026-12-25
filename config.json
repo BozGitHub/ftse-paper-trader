@@ -27,12 +27,19 @@
   "portfolios": [
     {
       "id": "a",
-      "name": "A \u00b7 FTSE 100 by score",
+      "name": "FTSE 100",
       "index": "100"
     },
     {
+      "id": "a-slow",
+      "name": "FTSE 100 slow",
+      "index": "100",
+      "pair_of": "a",
+      "hold_days": 120
+    },
+    {
       "id": "b",
-      "name": "B \u00b7 FTSE 350 risers",
+      "name": "FTSE 350",
       "index": "350",
       "weights": {
         "mv5": 1,
@@ -43,8 +50,22 @@
       "use_fundamentals": false
     },
     {
+      "id": "b-slow",
+      "name": "FTSE 350 slow",
+      "index": "350",
+      "pair_of": "b",
+      "hold_days": 120,
+      "weights": {
+        "mv5": 1,
+        "mv10": 1,
+        "mv20": 1
+      },
+      "spread_pct": 0.002,
+      "use_fundamentals": false
+    },
+    {
       "id": "c",
-      "name": "C \u00b7 FTSE 100 tracker",
+      "name": "FTSE 100 tracker",
       "index": "100",
       "start_date": "2026-12-15",
       "tracker": {

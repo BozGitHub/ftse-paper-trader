@@ -1,12 +1,22 @@
 [
  {
   "id": "a",
-  "name": "A \u00b7 FTSE 100 by score",
+  "name": "FTSE 100",
   "file": "data.json"
  },
  {
+  "id": "a-slow",
+  "name": "FTSE 100 slow",
+  "file": "data_a-slow.json"
+ },
+ {
   "id": "b",
-  "name": "B \u00b7 FTSE 350 risers",
+  "name": "FTSE 350",
   "file": "data_b.json"
+ },
+ {
+  "id": "b-slow",
+  "name": "FTSE 350 slow",
+  "file": "data_b-slow.json"
  }
 ]
