@@ -6,7 +6,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from trader import data, elliott, factors, notify, portfolio, run, tracker, universe
+from trader import analysis, data, elliott, factors, market, notify, portfolio, run, tracker, universe
 
 ROOT = Path(__file__).resolve().parent.parent
 CFG = json.loads((ROOT / "config.json").read_text())
@@ -174,6 +174,88 @@ def test_unit_shift_after_gap_is_undone():
     assert fixed["Y.L"].iloc[0] == 100.0
 
 
+def _market_inputs():
+    idx = pd.bdate_range(end="2026-12-23", periods=30)
+    close = pd.DataFrame({"UP.L": 100.0, "DOWN.L": 100.0, "FUND.L": 100.0, "GONE.L": 100.0, "ODD.L": 100.0}, index=idx)
+    close.iloc[-1] = [105.0, 97.0, 101.0, np.nan, 300.0]
+    levels = pd.DataFrame({market.INDEX_350: 5000.0, market.INDEX_100: 9000.0}, index=idx)
+    levels.iloc[-1] = [5050.0, 8910.0]
+    rows = [{"epic": c[:-2], "yahoo": c, "name": c, "sector": "x", "industry": "Energy", "index": "250",
+             "fund": c == "FUND.L"} for c in close]
+    return close, levels, rows
+
+
+def test_market_table_runs_from_riser_to_faller():
+    close, levels, rows = _market_inputs()
+    t = market.table(close, levels, rows, {"UP.L": "GBp"})
+    assert [(s["epic"], s["day"]) for s in t["shares"]] == [("UP", 5.0), ("FUND", 1.0), ("DOWN", -3.0)]
+    assert t["missing"] == ["GONE", "ODD"]            # no price today / tripled in a day
+    assert t["shares"][1]["industry"] == "Funds"
+    assert t["date"] == "2026-12-23" and t["indexes"] == {"100": -1.0, "350": 1.0}
+
+
+def test_market_table_covers_the_whole_index():
+    rows = market.members(ROOT / "data")
+    assert 330 <= len(rows) <= 365 and sum(r["index"] == "100" for r in rows) == 100
+    assert any(r["fund"] for r in rows)
+
+
+def test_market_build_keeps_the_newer_table(tmp_path, monkeypatch):
+    import yfinance as yf
+
+    close, levels, rows = _market_inputs()
+    close["GONE.L"], close["ODD.L"] = 100.0, 100.0
+    raw = pd.concat({"Close": pd.concat([close, levels], axis=1)}, axis=1)
+    monkeypatch.setattr(market, "members", lambda d: rows)
+    monkeypatch.setattr(data, "_load_currencies", lambda *a: {"UP.L": "GBp"})
+    monkeypatch.setattr(yf, "download", lambda *a, **k: raw.copy())
+    out = tmp_path / "market.json"
+    market.build(tmp_path, out)
+    assert json.loads(out.read_text())["date"] == "2026-12-23"
+    prices = json.loads((tmp_path / "prices.json").read_text())
+    assert prices["dates"][-1] == "2026-12-23" and prices["close"]["UP"][-2:] == [100.0, 105.0]
+    assert prices["currency"]["UP"] == "GBp"
+    out.write_text(json.dumps({"date": "2026-12-24"}))
+    market.build(tmp_path, out)
+    assert json.loads(out.read_text()) == {"date": "2026-12-24"}
+
+
+def test_day_moves_add_up_to_the_portfolio_change(md):
+    """Every day, the pounds per share must sum to the change in portfolio value,
+    including days with buys, sells, costs and dividends."""
+    state = portfolio.new_state(CFG)
+    ind = factors.indicators(md)
+    before, sells = None, 0
+    for d in md.dates[-120:]:
+        scores = factors.score_day(md, ind, d, SYMS, {}, CFG["weights"])
+        out = portfolio.step(state, md, ind, d, UMAP, CFG, scores)
+        value = out["history"]["value"]
+        if before is not None:
+            moves = analysis.day_moves(state["positions"], out["trades"], md, d)
+            assert sum(m["pounds"] for m in moves) == pytest.approx(value - before, abs=0.10)
+            sells += sum(m.get("sold", False) for m in moves)
+        before = value
+    assert sells > 0 and state["dividends_received"] > 0
+
+
+def test_dashboard_shows_yesterdays_rank(tmp_path):
+    (tmp_path / "data").mkdir()
+    shutil.copy(ROOT / "config.json", tmp_path)
+    shutil.copy(ROOT / "data" / "universe.csv", tmp_path / "data")
+    p = run.Paths(tmp_path)
+    run.run_live(p, synthetic=True)
+    assert "prev_rank" not in json.loads(p.dashboard.read_text())["ranking"][0]
+    # give it a day before, with the order turned upside down and one share missing
+    s = pd.read_csv(p.scores)
+    order = list(s.sort_values("score", ascending=False, kind="stable")["symbol"])
+    old = s.assign(date="2026-12-11", score=[float(order.index(x)) for x in s["symbol"]])
+    pd.concat([old[old["symbol"] != order[0]], s]).to_csv(p.scores, index=False)
+    run.run_live(p, synthetic=True)
+    r = json.loads(p.dashboard.read_text())["ranking"]
+    assert [x["symbol"] for x in r] == order
+    assert r[0]["prev_rank"] is None and r[1]["prev_rank"] == 99 and r[99]["prev_rank"] == 1
+
+
 def test_tracker_buys_once_and_holds(tmp_path):
     base = json.loads((ROOT / "config.json").read_text())
     port = next(x for x in base["portfolios"] if x.get("tracker"))
@@ -197,3 +279,14 @@ def test_tracker_buys_once_and_holds(tmp_path):
     assert dash["summary"]["start_date"] == "2026-12-15" and dash["summary"]["days"] == 7
     assert dash["portfolio"]["kind"] == "tracker" and dash["picks"] == []
     assert notify.summary(tmp_path)[0]
+
+
+def test_average_share_ignores_prices_changed_later():
+    """Built from the closes saved each evening, with dividends added."""
+    days = ["2026-12-18", "2026-12-21", "2026-12-22"]
+    saved = pd.DataFrame([{"date": d, "symbol": s, "close": c} for s, cs in
+                          {"A.L": [10.0, 11.0, 11.0], "B.L": [20.0, 20.0, 19.0]}.items() for d, c in zip(days, cs)])
+    saved = pd.concat([saved, saved.iloc[:1]])          # a repeated row must not matter
+    div = pd.DataFrame({"A.L": [0, 0, 0.0], "B.L": [0, 0, 1.0]}, index=pd.to_datetime(days))
+    line = analysis.average_share_line(saved, div, 5000)
+    assert list(line.round(2)) == [5000.0, 5250.0, 5250.0]

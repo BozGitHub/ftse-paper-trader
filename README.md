@@ -69,6 +69,14 @@ Use it to adjust the weights.
 Each portfolio can override any rule in `config.json`. Portfolio A's files live in `data/`,
 the others in `data/<id>/`. The dashboard has a switch at the top.
 
+## The day's FTSE 350 in order
+
+The Rankings tab can list every FTSE 350 company from the day's biggest riser to its biggest
+faller (tap a heading to sort by 5 or 20 days, or to flip it). It includes the investment
+trusts that Portfolio B leaves out. It's for looking at only: it isn't used to buy or sell.
+`trader/market.py` makes it at the end of each daily run and saves `docs/market.json`, plus six
+months of closing prices in `docs/prices.json` for the chart that opens when a share is tapped.
+
 ## Layout
 
 ```

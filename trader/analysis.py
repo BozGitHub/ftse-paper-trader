@@ -73,6 +73,60 @@ def summarise(scored: pd.DataFrame) -> dict:
     return result
 
 
+def average_share_line(scores: pd.DataFrame, dividends: pd.DataFrame, start: float) -> pd.Series:
+    """The "average share" yardstick: `start` pounds spread equally over every scored
+    share, rebalanced daily, dividends included.
+
+    Worked out from the closes saved each evening, not from a fresh download. Yahoo
+    sometimes changes old prices afterwards (it did for 21 December 2026), and a wrong
+    old price would book a rise or fall that never happened."""
+    close = scores.drop_duplicates(["date", "symbol"], keep="last").pivot(index="date", columns="symbol", values="close")
+    close.index = pd.to_datetime(close.index)
+    close = close.sort_index().ffill()
+    paid = (dividends.reindex(columns=close.columns).fillna(0.0).cumsum()
+            .reindex(close.index, method="ffill").fillna(0.0).diff().fillna(0.0))
+    r = (close + paid) / close.shift(1) - 1
+    r = r[(r > -0.5) & (r < 1.0)]
+    return start * (1 + r.mean(axis=1).fillna(0.0)).cumprod()
+
+
+def day_moves(positions: dict, trades: list[dict], md, d) -> list[dict]:
+    """How many pounds each share made or lost on day `d`, best first. Together they
+    add up to the portfolio's change that day: price moves, dividends and costs."""
+    if d is None or d not in md.index.index:
+        return []
+    day = d.strftime("%Y-%m-%d")
+    before = md.index.index[md.index.index < d]
+
+    def close(sym, when):
+        s = md.close[sym].loc[:when].dropna() if sym in md.close.columns else []
+        return float(s.iloc[-1]) if len(s) else None
+
+    def dividend(sym):
+        v = md.dividends.at[d, sym] if sym in md.dividends.columns else 0.0
+        return float(v) if np.isfinite(v) else 0.0
+
+    out = []
+    for sym, p in positions.items():
+        now = p.get("last_price", p["entry_price"])
+        if p["entry_date"] == day:
+            pounds = p["units"] * now - p["cost_gbp"]
+        else:
+            prev = close(sym, before[-1]) if len(before) else None
+            if prev is None:
+                continue
+            pounds = p["units"] * (now - prev + dividend(sym))
+        out.append({"symbol": sym, "name": p["name"], "pounds": round(pounds, 2)})
+    for t in trades:
+        if t["date"] == day and t["side"] == "SELL":
+            prev = close(t["symbol"], before[-1]) if len(before) else None
+            if prev is None:
+                continue
+            pounds = t["units"] * (t["price"] - prev + dividend(t["symbol"])) - t["costs_gbp"]
+            out.append({"symbol": t["symbol"], "name": t["name"], "pounds": round(pounds, 2), "sold": True})
+    return sorted(out, key=lambda x: -x["pounds"])
+
+
 def pick_results(trades: list[dict], md, members: list[str]) -> list[dict]:
     """For every share we bought: its return while held, and where that return
     ranked among all FTSE 100 members over the same days (1 = best)."""

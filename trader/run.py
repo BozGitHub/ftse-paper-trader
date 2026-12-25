@@ -15,7 +15,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from . import analysis, data, factors, portfolio, tracker, universe
+from . import analysis, data, factors, market, portfolio, tracker, universe
 
 ROOT = Path(__file__).resolve().parent.parent
 log = logging.getLogger("trader")
@@ -181,15 +181,22 @@ def run_live(p: Paths, synthetic: bool = False, cfg: dict | None = None) -> int:
         msgs.extend(f"{d.date()}: {n}" for n in out["notes"])
         last_scores = scores
 
+    scores_df = _read_csv(p.scores)
+    if len(scores_df):
+        _refresh_average_share(p, state, scores_df, md, cfg["starting_cash_gbp"])
     p.state.write_text(json.dumps(state, indent=1, default=float))
 
-    scores_df = _read_csv(p.scores)
     outcome = analysis.summarise(analysis.forward_returns(scores_df, md.close, md.index)) if len(scores_df) else {}
     latest = None
     if len(scores_df):
         ld = scores_df["date"].max()
         latest = scores_df[scores_df["date"] == ld].set_index("symbol")
         latest["rank"] = latest["score"].rank(ascending=False, method="first").astype(int)
+        earlier = scores_df[scores_df["date"] < ld]
+        if len(earlier):  # where each share stood the trading day before
+            before = (earlier[earlier["date"] == earlier["date"].max()]
+                      .drop_duplicates("symbol", keep="last").set_index("symbol")["score"])
+            latest["prev_rank"] = before.rank(ascending=False, method="first")
         # attach today's wave labels if we scored today
         if new_days and latest_quality and latest_quality["ok"]:
             latest = latest.join(last_scores[["wave", "wave_dir", "wave_conf", "rsi"]], how="left")
@@ -206,6 +213,18 @@ def run_live(p: Paths, synthetic: bool = False, cfg: dict | None = None) -> int:
     p.status.write_text(json.dumps(status, indent=1))
     build_dashboard(p, cfg, state, md, umap, latest, outcome, status)
     return 0 if ok else 1
+
+
+def _refresh_average_share(p: Paths, state: dict, scores_df: pd.DataFrame, md, start: float) -> None:
+    """Redo the average-share line for every day so far. It is only a yardstick: cash,
+    holdings and trades don't use it."""
+    line = analysis.average_share_line(scores_df, md.dividends, start)
+    hist = pd.read_csv(p.history)
+    dates = pd.to_datetime(hist["date"])
+    # a day whose data failed the checks has no scores: carry the day before
+    hist["avg_share_value"] = line.reindex(line.index.union(dates)).ffill().reindex(dates).fillna(start).round(2).values
+    hist.to_csv(p.history, index=False)
+    state["avg_share_value"] = float(hist["avg_share_value"].iloc[-1])
 
 
 def _write_failure(p: Paths, why: str, msgs: list) -> int:
@@ -297,12 +316,14 @@ def build_dashboard(p, cfg, state, md, umap, latest, outcome, status):
 
     ranking = []
     if latest is not None:
-        for sym, r in latest.sort_values("score", ascending=False).iterrows():
+        for sym, r in latest.sort_values("rank").iterrows():
             u = umap.get(sym, {})
             item = {"symbol": sym, "epic": u.get("epic", sym), "name": u.get("name", sym),
                     "sector": u.get("sector", ""), "industry": u.get("industry", ""),
                     "score": float(r["score"]), "price": float(r["close"]),
                     "held": sym in state["positions"]}
+            if "prev_rank" in latest:  # None = wasn't ranked the day before
+                item["prev_rank"] = None if pd.isna(r["prev_rank"]) else int(r["prev_rank"])
             for f in factors.FACTORS:
                 item[f] = float(r[f])
             for k in ("wave", "wave_conf", "rsi", "rise5", "rise10", "rise20"):
@@ -327,6 +348,7 @@ def build_dashboard(p, cfg, state, md, umap, latest, outcome, status):
             "dividends": round(state["dividends_received"], 2), "costs": round(state["costs_paid"], 2),
             "days": state["days_processed"], "holdings": len(state["positions"]),
         },
+        "today": analysis.day_moves(state["positions"], trades.to_dict("records") if len(trades) else [], md, d),
         "holdings": sorted(holdings, key=lambda h: -h["value"]),
         "pending": state["pending"],
         "sectors": {k: round(v, 2) for k, v in sorted(sectors.items(), key=lambda kv: -kv[1])},
@@ -407,6 +429,11 @@ def main(argv=None) -> int:
     (root / "docs").mkdir(exist_ok=True)
     if not a.only:
         (root / "docs" / "portfolios.json").write_text(json.dumps(listing, indent=1))
+        if not (a.backtest or a.backtest_missing or a.synthetic):
+            try:
+                print("market:", market.build(root / "data", root / "docs" / "market.json"))
+            except Exception:  # display only: the page keeps the last good table
+                logging.exception("Could not update the day's FTSE 350 table")
     return code
 
 
