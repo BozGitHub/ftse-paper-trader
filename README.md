@@ -60,6 +60,11 @@ Use it to adjust the weights.
   left out). It buys the 5 that rose most, ranked on a blend of their 5-, 10- and 20-day rises.
   Same selling rules and costs, but with a 0.2% spread because smaller companies cost more
   to trade.
+- **C · FTSE 100 tracker**: puts the whole £5,000 into one real FTSE 100 fund (iShares Core
+  FTSE 100, ticker ISF) and leaves it alone. It picks nothing, so it's the score A and B have
+  to beat. Costs are £1 plus a 0.05% spread, with no stamp duty because it's an Irish fund.
+  Dividends go into cash. It was added on 24 December 2026 and backdated to 15 December, the
+  day A started, using the fund's actual prices.
 
 Each portfolio can override any rule in `config.json`. Portfolio A's files live in `data/`,
 the others in `data/<id>/`. The dashboard has a switch at the top.

@@ -43,7 +43,8 @@ def summary(root: Path) -> tuple[str, str, bool]:
         s, st = d["summary"], d.get("status", {})
         day = st.get("last_date") or day
         short = p["name"].split("·")[0].strip()
-        lines.append(f"{short}: £{s['value']:,.0f} ({s['return_pct']:+.1f}%) vs avg share {s['avg_share_return_pct']:+.1f}%")
+        lines.append(f"{short}: £{s['value']:,.0f} ({s['return_pct']:+.1f}%)"
+                     + (f" vs avg share {s['avg_share_return_pct']:+.1f}%" if s.get("avg_share_return_pct") is not None else ""))
         todays = [t for t in d.get("trades", []) if t.get("date") == st.get("last_date")]
         for t in todays:
             lines.append(f"  {'Bought' if t['side'] == 'BUY' else 'Sold'} {t['symbol'].replace('.L', '')} £{t['value_gbp']:,.0f}")
