@@ -8,8 +8,8 @@
 <title>FTSE Paper Trader</title>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.js"></script>
 <style>
-:root{--pf0:#257de0;--pf1:#f47230;--pf2:#00b894;--pf3:#f2a600;--bg:#f6f7f9;--card:#fff;--ink:#14181f;--muted:#5f6b7a;--line:#e3e7ec;--up:#0a8f5a;--down:#c8352e;--accent:#2f5bd3;--warn:#b26a00;--chip:#eef1f5}
-@media (prefers-color-scheme:dark){:root{--pf0:#338ced;--pf1:#e76624;--pf2:#00a888;--pf3:#d28e05;--bg:#0f1419;--card:#171d24;--ink:#e8edf2;--muted:#93a0ae;--line:#26303b;--up:#35c486;--down:#ff6b61;--accent:#7aa2ff;--warn:#f0b04a;--chip:#212a34}}
+:root{--pf0:#257de0;--pf1:#f47230;--pf2:#00b894;--pf3:#f2a600;--pf4:#a04fd0;--bg:#f6f7f9;--card:#fff;--ink:#14181f;--muted:#5f6b7a;--line:#e3e7ec;--up:#0a8f5a;--down:#c8352e;--accent:#2f5bd3;--warn:#b26a00;--chip:#eef1f5}
+@media (prefers-color-scheme:dark){:root{--pf0:#338ced;--pf1:#e76624;--pf2:#00a888;--pf3:#d28e05;--pf4:#b978e6;--bg:#0f1419;--card:#171d24;--ink:#e8edf2;--muted:#93a0ae;--line:#26303b;--up:#35c486;--down:#ff6b61;--accent:#7aa2ff;--warn:#f0b04a;--chip:#212a34}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;padding-bottom:calc(72px + env(safe-area-inset-bottom))}
 header{padding:calc(14px + env(safe-area-inset-top)) 16px 6px}
@@ -88,6 +88,7 @@ canvas{max-height:230px}
     </div>
     <div class="card"><div class="row"><b id="charttitle">Our picks vs the market</b><span class="muted small" id="since"></span></div><canvas id="chart"></canvas><div id="chart-empty" class="empty" style="display:none">The chart fills in after a couple of trading days.</div></div>
     <div class="card" id="allcard" style="display:none"><b>All portfolios side by side</b><div style="height:210px;margin-top:6px"><canvas id="allchart"></canvas></div><div id="allkey" class="small" style="margin-top:8px"></div></div>
+    <div class="card" id="paircard" style="display:none"></div>
     <h2>Spread across industries</h2>
     <div class="card" id="sectors"></div>
     <h2>Orders for next market open</h2>
@@ -134,7 +135,7 @@ const cls = v => v > 0 ? "up" : v < 0 ? "down" : "";
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const FACTORS = [["trend","Trend"],["momentum","Momentum"],["elliott","Elliott Wave"],["relative_strength","vs FTSE"],["value","Value/dividend"],["volatility","Steadiness"]];
 const charts = {};
-let INDEX = "FTSE 100", TRACKER = false;
+let INDEX = "FTSE 100 index", TRACKER = false;
 let MARKET = null;  // the day's league table, docs/market.json
 let PRICES = null;  // six months of closes, docs/prices.json, loaded when a share is first tapped
 
@@ -169,7 +170,7 @@ function facBars(r) {
 
 function render(d) {
   const s = d.summary, st = d.status || {};
-  INDEX = (d.portfolio && d.portfolio.index_name) || "FTSE 100";
+  INDEX = ((d.portfolio && d.portfolio.index_name) || "FTSE 100") + " index";
   TRACKER = !!d.portfolio && d.portfolio.kind === "tracker";
   $("avgstat").style.display = TRACKER ? "none" : "";
   $("picksec").style.display = TRACKER ? "none" : "";
@@ -186,7 +187,7 @@ function render(d) {
   $("value").textContent = gbp(s.value);
   const diff = s.return_pct - s.ftse_return_pct;
   const diffA = s.return_pct - s.avg_share_return_pct;
-  $("ret").innerHTML = `<span class="${cls(s.return_pct)}">${pct(s.return_pct)}</span> since ${esc(s.start_date || "start")}<br>vs ${INDEX} (${pct(s.ftse_return_pct)}): <span class="${cls(diff)}">${diff >= 0 ? "ahead" : "behind"} ${Math.abs(diff).toFixed(2)} pts</span>` + (TRACKER ? `<br><span class="muted">One fund that holds every FTSE 100 company. No picking, so this is the score A and B have to beat. It collects dividends, which the index figure leaves out.</span>` : `<br>vs average share (${pct(s.avg_share_return_pct)}): <span class="${cls(diffA)}">${diffA >= 0 ? "ahead" : "behind"} ${Math.abs(diffA).toFixed(2)} pts</span>`);
+  $("ret").innerHTML = `<span class="${cls(s.return_pct)}">${pct(s.return_pct)}</span> since ${esc(s.start_date || "start")}<br>vs ${INDEX} (${pct(s.ftse_return_pct)}): <span class="${cls(diff)}">${diff >= 0 ? "ahead" : "behind"} ${Math.abs(diff).toFixed(2)} pts</span>` + (TRACKER ? `<br><span class="muted">One fund that holds every FTSE 100 company. No picking, so this is the score the others have to beat. It collects dividends, which the index figure leaves out.</span>` : `<br>vs average share (${pct(s.avg_share_return_pct)}): <span class="${cls(diffA)}">${diffA >= 0 ? "ahead" : "behind"} ${Math.abs(diffA).toFixed(2)} pts</span><br><span class="muted">Checks each share every ${d.rules.hold_days} trading days (${d.rules.hold_days >= 100 ? "about six months" : "about a month"}).</span>`);
   $("today").innerHTML = todayHtml(d);
   $("ftse").textContent = gbp(s.ftse_value);
   $("avgshare").textContent = gbp(s.avg_share_value);
@@ -407,7 +408,7 @@ async function toggleShare(b, d) {
 // Every portfolio's pot since its own first day. The tracker is the yardstick; until it has
 // data, the FTSE 100 index stands in for it.
 function drawAll(list, all) {
-  const on = list.map((x, i) => ({...x, d: all[x.id], colour: `--pf${i % 4}`})).filter(x => x.d && x.d.history.length > 1);
+  const on = list.map((x, i) => ({...x, d: all[x.id], colour: `--pf${i % 5}`})).filter(x => x.d && x.d.history.length > 1);
   $("allcard").style.display = on.length > 1 ? "" : "none";
   if (on.length < 2) return;
   const css = getComputedStyle(document.documentElement), c = n => css.getPropertyValue(n).trim();
@@ -428,7 +429,33 @@ function drawAll(list, all) {
   const starts = [...new Set(lines.map(l => l.start))].sort();
   $("allkey").innerHTML = [...lines].sort((a, b) => last(b) - last(a)).map(l => { const r = (last(l) / l.at[l.start] - 1) * 100;
     return `<div class="key"><i style="background:${l.colour}"></i><span>${esc(l.name)}</span><span>${gbp(last(l))} <span class="${cls(r)}">${pct(r)}</span></span></div>`; }).join("") +
-    (starts.length > 1 ? `<div class="muted">Each began with £5,000. ${lines.filter(l => l.start !== starts[0]).map(l => `${esc(l.name.split(" · ")[0])} began ${new Date(l.start).toLocaleDateString("en-GB", {day: "numeric", month: "long"})}`).join(", ")}, the rest ${new Date(starts[0]).toLocaleDateString("en-GB", {day: "numeric", month: "long"})}.</div>` : "");
+    (starts.length > 1 ? `<div class="muted">Each began with £5,000. ${lines.filter(l => l.start !== starts[0]).map(l => `${esc(l.name)} began ${new Date(l.start).toLocaleDateString("en-GB", {day: "numeric", month: "long"})}`).join(", ")}, the rest ${new Date(starts[0]).toLocaleDateString("en-GB", {day: "numeric", month: "long"})}.</div>` : "");
+}
+
+// Pairs that differ only in how often shares are reviewed: is going slower better?
+function drawPairs(list, all) {
+  const tracker = Object.values(all).find(d => d && (d.portfolio || {}).kind === "tracker");
+  const pairs = list.map(x => [all[(all[x.id]?.portfolio || {}).pair_of], all[x.id]]).filter(([a, b]) => a && b);
+  $("paircard").style.display = pairs.length ? "" : "none";
+  // points ahead of the tracker over the portfolio's own dates
+  const vsTracker = d => {
+    if (!tracker) return null;
+    const at = Object.fromEntries(tracker.history.map(h => [h.date, h.value]));
+    const first = d.history[0], last = d.history[d.history.length - 1];
+    if (!at[first.date] || !at[last.date]) return null;
+    return ((last.value / first.value) - (at[last.date] / at[first.date])) * 100;
+  };
+  const pts = v => v == null ? "–" : `${v > 0 ? "+" : v < 0 ? "−" : ""}${Math.abs(v).toFixed(2)} pts`;
+  $("paircard").innerHTML = `<b>Is going slower better?</b><div class="muted small">Same rules and £5,000. The only difference is how often each share is reviewed.</div>` + pairs.map(([a, b]) => {
+    const row = (name, f, show, tone) => `<tr><td>${name}</td>${[a, b].map(d => `<td class="${tone ? cls(f(d)) : ""}">${show(f(d))}</td>`).join("")}</tr>`;
+    const bAt = Object.fromEntries(b.history.map(h => [h.date, h.value]));
+    const split = a.history.find(h => h.date in bAt && Math.abs(h.value - bAt[h.date]) > .005);
+    const left = Math.min(...a.holdings.map(h => a.rules.hold_days - a.history.filter(x => x.date > h.review_from).length));
+    const note = split ? `They have differed since ${new Date(split.date + "T12:00:00").toLocaleDateString("en-GB", {day: "numeric", month: "long", year: "numeric"})}.`
+      : `Identical so far. They can only part at the first ${a.rules.hold_days}-day review${isFinite(left) && left > 0 ? `, ${left} trading days away` : ""}.`;
+    return `<table style="margin-top:12px"><tr><th>${esc(a.portfolio.name)}</th><th>Every ${a.rules.hold_days} days</th><th>Every ${b.rules.hold_days} days</th></tr>
+      ${row("Gain after costs", d => d.summary.return_pct, pct, true)}${row("Trading costs so far", d => d.summary.costs, gbp)}${row("Against the tracker", vsTracker, pts, true)}</table><div class="muted small">${note}</div>`;
+  }).join("") + `<div class="muted small" style="margin-top:10px">Costs should show a difference first. Gains can be luck for a year or more.${tracker ? "" : " The tracker figures start after its first run."}</div>`;
 }
 
 function reviewIn(h, d) {
@@ -450,7 +477,7 @@ function picksHtml(picks) {
     ${p.reason_sold ? `<div class="muted small">${esc(p.reason_sold)}</div>` : ""}</div>`).join("");
 }
 
-const lastBand = b => b === "51-100" && INDEX !== "FTSE 100" ? "51 and below" : b;
+const lastBand = b => b === "51-100" && INDEX !== "FTSE 100 index" ? "51 and below" : b;
 function outcomeHtml(o, key) {
   if (!o || !o.bands || !o.bands.length || !(o.matured && o.matured["5"] && o.matured["5"].rows)) return `<div class="card empty">No results yet — the first 5-day results appear a week after the first run.</div>`;
   let h = "";
@@ -494,7 +521,11 @@ getJson("portfolios.json").catch(() => []).then(list => {
     });
   };
   draw();
-  Promise.all(list.map(x => files[x.id].catch(() => null))).then(ds => drawAll(list, Object.fromEntries(list.map((x, i) => [x.id, ds[i]]))));
+  Promise.all(list.map(x => files[x.id].catch(() => null))).then(ds => {
+    const all = Object.fromEntries(list.map((x, i) => [x.id, ds[i]]));
+    drawAll(list, all);
+    drawPairs(list, all);
+  });
 });
 </script>
 </body>

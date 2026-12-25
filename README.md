@@ -56,25 +56,30 @@ Use it to adjust the weights.
 
 `config.json` → `portfolios` lists the pretend portfolios run side by side, each with £5,000:
 
-- **A · FTSE 100 by score**: the 6-factor score above.
-- **B · FTSE 350 risers**: FTSE 100 + FTSE 250 companies (investment trusts and other funds
+- **FTSE 100**: the 6-factor score above.
+- **FTSE 350**: FTSE 100 + FTSE 250 companies (investment trusts and other funds
   left out). It buys the 5 that rose most, ranked on a blend of their 5-, 10- and 20-day rises.
   Same selling rules and costs, but with a 0.2% spread because smaller companies cost more
   to trade.
-- **C · FTSE 100 tracker**: puts the whole £5,000 into one real FTSE 100 fund (iShares Core
-  FTSE 100, ticker ISF) and leaves it alone. It picks nothing, so it's the score A and B have
-  to beat. Costs are £1 plus a 0.05% spread, with no stamp duty because it's an Irish fund.
+- **FTSE 100 slow** and **FTSE 350 slow**: the same rules as the two above, but each share is
+  reviewed every 120 trading days instead of 20. They test whether swapping less often does
+  better. They were made on 25 December 2026 as exact copies of the two originals, cash and
+  holdings included. No review had happened yet, so a slow copy would have been identical up
+  to then. The "Is going slower better?" card compares each pair.
+- **FTSE 100 tracker**: puts the whole £5,000 into one real FTSE 100 fund (iShares Core
+  FTSE 100, ticker ISF) and leaves it alone. It picks nothing, so it's the score the others
+  have to beat. Costs are £1 plus a 0.05% spread, with no stamp duty because it's an Irish fund.
   Dividends go into cash. It was added on 24 December 2026 and backdated to 15 December, the
-  day A started, using the fund's actual prices.
+  day the FTSE 100 portfolio started, using the fund's actual prices.
 
-Each portfolio can override any rule in `config.json`. Portfolio A's files live in `data/`,
-the others in `data/<id>/`. The dashboard has a switch at the top.
+Each portfolio can override any rule in `config.json`. The FTSE 100 portfolio (id `a`)
+keeps its files in `data/`, the others in `data/<id>/` (`b` is FTSE 350, `c` is the tracker). The dashboard has a switch at the top.
 
 ## The day's FTSE 350 in order
 
 The Rankings tab can list every FTSE 350 company from the day's biggest riser to its biggest
 faller (tap a heading to sort by 5 or 20 days, or to flip it). It includes the investment
-trusts that Portfolio B leaves out. It's for looking at only: it isn't used to buy or sell.
+trusts that the FTSE 350 portfolio leaves out. It's for looking at only: it isn't used to buy or sell.
 `trader/market.py` makes it at the end of each daily run and saves `docs/market.json`, plus six
 months of closing prices in `docs/prices.json` for the chart that opens when a share is tapped.
 

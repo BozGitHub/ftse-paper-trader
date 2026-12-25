@@ -1,7 +1,7 @@
 """The day's league table: every FTSE 350 company, biggest riser to biggest faller.
 
-For looking at only. Nothing here is used to score, buy or sell. Unlike Portfolio B's
-ranking it includes the investment trusts and other funds. Moves are from one closing
+For looking at only. Nothing here is used to score, buy or sell. Unlike the FTSE 350
+portfolio's ranking it includes the investment trusts and other funds. Moves are from one closing
 price to the next, in the currency the share is quoted in, before dividends, so they
 match what newspapers and share price sites show.
 """
