@@ -78,6 +78,15 @@ def table(close: pd.DataFrame, indexes: pd.DataFrame, rows: list[dict], currency
     }
 
 
+def price_history(close: pd.DataFrame, last_day: str, rows: list[dict]) -> dict:
+    """About six months of closing prices per share, for the chart behind each row.
+    Kept in its own file because the page only loads it when a share is tapped."""
+    close = close.loc[:last_day].dropna(how="all")
+    return {"dates": [d.strftime("%Y-%m-%d") for d in close.index],
+            "close": {r["epic"]: [None if pd.isna(v) else float(f"{v:.5g}") for v in close[r["yahoo"]]]
+                      for r in rows if r["yahoo"] in close}}
+
+
 def build(data_dir: Path, out: Path) -> str:
     """Download the closing prices and save the table for the dashboard."""
     import yfinance as yf
@@ -85,7 +94,7 @@ def build(data_dir: Path, out: Path) -> str:
     rows = members(data_dir)
     symbols = [r["yahoo"] for r in rows]
     currency = data._load_currencies(symbols, data_dir / "currencies.json", [])
-    raw = yf.download(symbols + [INDEX_350, INDEX_100], period="3mo", interval="1d",
+    raw = yf.download(symbols + [INDEX_350, INDEX_100], period="6mo", interval="1d",
                       auto_adjust=False, group_by="column", threads=True, progress=False)
     if raw is None or raw.empty:
         raise RuntimeError("No data returned from Yahoo Finance.")
@@ -101,4 +110,5 @@ def build(data_dir: Path, out: Path) -> str:
     if out.exists() and json.loads(out.read_text()).get("date", "") > result["date"]:
         return f"Prices only go to {result['date']}; kept the newer table."
     out.write_text(json.dumps(result, allow_nan=False))
+    out.with_name("prices.json").write_text(json.dumps(price_history(stocks, result["date"], rows), allow_nan=False))
     return f"{len(result['shares'])} shares in order for {result['date']}."

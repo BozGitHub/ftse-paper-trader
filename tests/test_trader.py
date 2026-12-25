@@ -6,7 +6,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from trader import data, elliott, factors, market, portfolio, run, universe
+from trader import analysis, data, elliott, factors, market, portfolio, run, universe
 
 ROOT = Path(__file__).resolve().parent.parent
 CFG = json.loads((ROOT / "config.json").read_text())
@@ -212,6 +212,44 @@ def test_market_build_keeps_the_newer_table(tmp_path, monkeypatch):
     out = tmp_path / "market.json"
     market.build(tmp_path, out)
     assert json.loads(out.read_text())["date"] == "2026-12-23"
+    prices = json.loads((tmp_path / "prices.json").read_text())
+    assert prices["dates"][-1] == "2026-12-23" and prices["close"]["UP"][-2:] == [100.0, 105.0]
     out.write_text(json.dumps({"date": "2026-12-24"}))
     market.build(tmp_path, out)
     assert json.loads(out.read_text()) == {"date": "2026-12-24"}
+
+
+def test_day_moves_add_up_to_the_portfolio_change(md):
+    """Every day, the pounds per share must sum to the change in portfolio value,
+    including days with buys, sells, costs and dividends."""
+    state = portfolio.new_state(CFG)
+    ind = factors.indicators(md)
+    before, sells = None, 0
+    for d in md.dates[-120:]:
+        scores = factors.score_day(md, ind, d, SYMS, {}, CFG["weights"])
+        out = portfolio.step(state, md, ind, d, UMAP, CFG, scores)
+        value = out["history"]["value"]
+        if before is not None:
+            moves = analysis.day_moves(state["positions"], out["trades"], md, d)
+            assert sum(m["pounds"] for m in moves) == pytest.approx(value - before, abs=0.10)
+            sells += sum(m.get("sold", False) for m in moves)
+        before = value
+    assert sells > 0 and state["dividends_received"] > 0
+
+
+def test_dashboard_shows_yesterdays_rank(tmp_path):
+    (tmp_path / "data").mkdir()
+    shutil.copy(ROOT / "config.json", tmp_path)
+    shutil.copy(ROOT / "data" / "universe.csv", tmp_path / "data")
+    p = run.Paths(tmp_path)
+    run.run_live(p, synthetic=True)
+    assert "prev_rank" not in json.loads(p.dashboard.read_text())["ranking"][0]
+    # give it a day before, with the order turned upside down and one share missing
+    s = pd.read_csv(p.scores)
+    order = list(s.sort_values("score", ascending=False, kind="stable")["symbol"])
+    old = s.assign(date="2026-12-11", score=[float(order.index(x)) for x in s["symbol"]])
+    pd.concat([old[old["symbol"] != order[0]], s]).to_csv(p.scores, index=False)
+    run.run_live(p, synthetic=True)
+    r = json.loads(p.dashboard.read_text())["ranking"]
+    assert [x["symbol"] for x in r] == order
+    assert r[0]["prev_rank"] is None and r[1]["prev_rank"] == 99 and r[99]["prev_rank"] == 1

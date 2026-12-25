@@ -190,6 +190,10 @@ def run_live(p: Paths, synthetic: bool = False, cfg: dict | None = None) -> int:
         ld = scores_df["date"].max()
         latest = scores_df[scores_df["date"] == ld].set_index("symbol")
         latest["rank"] = latest["score"].rank(ascending=False, method="first").astype(int)
+        earlier = scores_df[scores_df["date"] < ld]
+        if len(earlier):  # where each share stood the trading day before
+            before = earlier[earlier["date"] == earlier["date"].max()].set_index("symbol")["score"]
+            latest["prev_rank"] = before.rank(ascending=False, method="first")
         # attach today's wave labels if we scored today
         if new_days and latest_quality and latest_quality["ok"]:
             latest = latest.join(last_scores[["wave", "wave_dir", "wave_conf", "rsi"]], how="left")
@@ -297,12 +301,14 @@ def build_dashboard(p, cfg, state, md, umap, latest, outcome, status):
 
     ranking = []
     if latest is not None:
-        for sym, r in latest.sort_values("score", ascending=False).iterrows():
+        for sym, r in latest.sort_values("rank").iterrows():
             u = umap.get(sym, {})
             item = {"symbol": sym, "epic": u.get("epic", sym), "name": u.get("name", sym),
                     "sector": u.get("sector", ""), "industry": u.get("industry", ""),
                     "score": float(r["score"]), "price": float(r["close"]),
                     "held": sym in state["positions"]}
+            if "prev_rank" in latest:  # None = wasn't ranked the day before
+                item["prev_rank"] = None if pd.isna(r["prev_rank"]) else int(r["prev_rank"])
             for f in factors.FACTORS:
                 item[f] = float(r[f])
             for k in ("wave", "wave_conf", "rsi", "rise5", "rise10", "rise20"):
@@ -327,6 +333,7 @@ def build_dashboard(p, cfg, state, md, umap, latest, outcome, status):
             "dividends": round(state["dividends_received"], 2), "costs": round(state["costs_paid"], 2),
             "days": state["days_processed"], "holdings": len(state["positions"]),
         },
+        "today": analysis.day_moves(state["positions"], trades.to_dict("records") if len(trades) else [], md, d),
         "holdings": sorted(holdings, key=lambda h: -h["value"]),
         "pending": state["pending"],
         "sectors": {k: round(v, 2) for k, v in sorted(sectors.items(), key=lambda kv: -kv[1])},
