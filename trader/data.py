@@ -77,6 +77,45 @@ def fix_pence_glitches(df: pd.DataFrame) -> pd.DataFrame:
     return df
 
 
+def undo_later_changes(md: MarketData, saved: pd.DataFrame, limit: float = 0.01) -> list[str]:
+    """Yahoo sometimes changes or loses a past day's close (it did for 21 December 2026).
+    `saved` holds the closes as they were each evening (GBP, dates x symbols). Where a
+    single day now disagrees with its saved close, put the saved one back.
+
+    Two things must NOT be undone: a share split, which moves every earlier day by the
+    same amount, and a genuine correction. So the day has to stand out from the days
+    either side, and the saved close has to fit those neighbours better than Yahoo's."""
+    notes = []
+    for sym in saved.columns.intersection(md.close.columns):
+        s = saved[sym].dropna()
+        s = s[s.index.isin(md.close.index)]
+        now = md.close[sym].reindex(s.index)
+        ratio = now / s                                 # 1.0 = unchanged since that evening
+        all_days = md.close[sym].dropna()
+        for i, day in enumerate(s.index):
+            near = [ratio.iloc[j] for j in (i - 1, i + 1) if 0 <= j < len(s) and pd.notna(ratio.iloc[j])]
+            if not near or max(near) / min(near) - 1 > limit:
+                continue
+            scale = sum(near) / len(near)               # not 1.0 after a split
+            fixed = s.iloc[i] * scale
+            around = pd.concat([all_days.loc[:day - pd.Timedelta(days=1)].tail(1),
+                                all_days.loc[day + pd.Timedelta(days=1):].head(1)])
+            if pd.isna(now.iloc[i]):
+                other = around.index[0]
+                adj = fixed * md.adj.at[other, sym] / md.close.at[other, sym]
+            else:
+                if abs(now.iloc[i] / fixed - 1) <= limit:
+                    continue
+                gap = lambda p: abs(np.log(around / p)).mean()  # noqa: E731
+                if gap(fixed) >= gap(now.iloc[i]):
+                    continue
+                adj = md.adj.at[day, sym] * fixed / now.iloc[i]
+            md.close.at[day, sym] = fixed
+            md.adj.at[day, sym] = adj
+            notes.append(f"{sym} {day.date()}")
+    return notes
+
+
 def to_gbp(df: pd.DataFrame, currency: dict, fx: pd.DataFrame, warnings: list) -> pd.DataFrame:
     out = {}
     for sym in df.columns:

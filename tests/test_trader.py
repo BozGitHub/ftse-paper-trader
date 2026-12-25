@@ -290,3 +290,20 @@ def test_average_share_ignores_prices_changed_later():
     div = pd.DataFrame({"A.L": [0, 0, 0.0], "B.L": [0, 0, 1.0]}, index=pd.to_datetime(days))
     line = analysis.average_share_line(saved, div, 5000)
     assert list(line.round(2)) == [5000.0, 5250.0, 5250.0]
+
+
+def test_later_price_changes_are_undone():
+    idx = pd.bdate_range("2026-12-17", periods=6)
+    saved = pd.DataFrame({"BAD.L": [10, 10.1, 10.2, 10.1, 10.0], "LOST.L": [5.0] * 5, "SPLIT.L": [8.0] * 5,
+                          "FIXED.L": [4.0, 4.0, 7.0, 4.0, 4.0], "SAME.L": [3.0] * 5}, index=idx[:5])
+    now = pd.DataFrame({"BAD.L": [10, 10.1, 15.0, 10.1, 10.0, 10.1],      # one old day changed
+                        "LOST.L": [5, 5, 5, np.nan, 5, 5],                 # one old day lost
+                        "SPLIT.L": [4.0] * 6,                              # 2-for-1 split since
+                        "FIXED.L": [4.0] * 6,                              # Yahoo corrected a bad close
+                        "SAME.L": [3.0] * 6}, index=idx)
+    md = data.MarketData(now.copy(), now.copy(), now * 0.9, now * 0, pd.Series(1.0, index=idx))
+    notes = data.undo_later_changes(md, saved)
+    assert [n.split()[0] for n in notes] == ["BAD.L", "LOST.L"]
+    assert md.close.at[idx[2], "BAD.L"] == pytest.approx(10.2) and md.adj.at[idx[2], "BAD.L"] == pytest.approx(9.18)
+    assert md.close.at[idx[3], "LOST.L"] == 5.0 and md.adj.at[idx[3], "LOST.L"] == pytest.approx(4.5)
+    pd.testing.assert_frame_equal(md.close[["SPLIT.L", "FIXED.L", "SAME.L"]], now[["SPLIT.L", "FIXED.L", "SAME.L"]])

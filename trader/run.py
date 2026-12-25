@@ -153,6 +153,14 @@ def run_live(p: Paths, synthetic: bool = False, cfg: dict | None = None) -> int:
         md, note = _drop_unfinished_day(md)
         if note:
             msgs.append(note)
+        earlier = _read_csv(p.scores)
+        if len(earlier):
+            saved = earlier.drop_duplicates(["date", "symbol"], keep="last").pivot(
+                index="date", columns="symbol", values="close")
+            saved.index = pd.to_datetime(saved.index)
+            undone = data.undo_later_changes(md, saved.tail(60))
+            if undone:
+                msgs.append(f"Used the bot's own saved close where Yahoo's had changed: {', '.join(undone)}.")
     use_f = cfg.get("use_fundamentals", True) and not synthetic
     fundamentals = load_fundamentals(p, list(umap), refresh=True) if use_f else {}
     ind = factors.indicators(md)

@@ -44,7 +44,8 @@ The Accuracy tab shows whether shares ranked 1–5 really do better than those r
 **Safety checks:** if fewer than 90% of shares have good data, or the FTSE 100 figure is
 missing, no new trades are decided that day and the dashboard shows a warning. Prices are
 converted from pence (and dollars/euros where needed) to pounds, obvious pence/pound
-glitches are fixed, and shares with an unknown currency are left out rather than guessed.
+glitches are fixed, a past close that Yahoo has since changed is put back to the one saved
+that evening, and shares with an unknown currency are left out rather than guessed.
 If a day's run is missed, the next run catches up day by day.
 
 **Is it working?** Every day's scores are saved and checked 5 and 20 trading days later.
