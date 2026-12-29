@@ -1,7 +1,7 @@
 {
  "ok": true,
- "run_at": "2026-12-29T01:08:08+00:00",
- "last_date": "2026-12-24",
+ "run_at": "2026-12-29T22:45:17+00:00",
+ "last_date": "2026-12-29",
  "universe": 100,
  "valid": 99,
  "problems": [
@@ -10,7 +10,6 @@
  "warnings": [],
  "messages": [
   "Constituents unchanged.",
-  "Used the bot's own saved close where Yahoo's had changed: SGRO.L 2026-12-23.",
-  "No new trading day since the last run (weekend or holiday)."
+  "Used the bot's own saved close where Yahoo's had changed: SGRO.L 2026-12-23."
  ]
 }
