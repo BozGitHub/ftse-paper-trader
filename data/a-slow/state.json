@@ -2,7 +2,7 @@
  "starting_cash": 5000,
  "cash": 245.0,
  "start_date": "2026-12-15",
- "last_date": "2026-12-29",
+ "last_date": "2026-12-30",
  "positions": {
   "LAND.L": {
    "units": 132.63117921683386,
@@ -16,7 +16,7 @@
    "dividends": 0.0,
    "entry_score": 87.0,
    "entry_rank": 1,
-   "last_price": 7.34
+   "last_price": 7.295
   },
   "PSON.L": {
    "units": 72.08656458197382,
@@ -30,7 +30,7 @@
    "dividends": 0.0,
    "entry_score": 78.8,
    "entry_rank": 2,
-   "last_price": 13.295
+   "last_price": 13.32
   },
   "ULVR.L": {
    "units": 18.71079841537264,
@@ -44,7 +44,7 @@
    "dividends": 0.0,
    "entry_score": 78.6,
    "entry_rank": 3,
-   "last_price": 51.0
+   "last_price": 51.1
   },
   "AUTO.L": {
    "units": 166.13897879355787,
@@ -58,7 +58,7 @@
    "dividends": 0.0,
    "entry_score": 78.1,
    "entry_rank": 4,
-   "last_price": 5.822000122070312
+   "last_price": 5.814000244140625
   },
   "EZJ.L": {
    "units": 135.29140344181334,
@@ -79,7 +79,7 @@
  "benchmark_units": 0.4714819275544076,
  "dividends_received": 0.0,
  "costs_paid": 33.33001988071453,
- "days_processed": 9,
- "avg_share_value": 5147.49,
+ "days_processed": 10,
+ "avg_share_value": 5141.34,
  "cooldown": {}
 }

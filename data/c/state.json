@@ -2,7 +2,7 @@
  "starting_cash": 5000,
  "cash": 24.4983515993941,
  "start_date": "2026-12-15",
- "last_date": "2026-12-29",
+ "last_date": "2026-12-30",
  "positions": {
   "ISF.L": {
    "units": 484.157146233085,
@@ -16,14 +16,14 @@
    "dividends": 24.4983515993941,
    "entry_score": 100.0,
    "entry_rank": 1,
-   "last_price": 10.645999755859375
+   "last_price": 10.64199951171875
   }
  },
  "pending": [],
  "benchmark_units": 0.471480147462783,
  "dividends_received": 24.4983515993941,
  "costs_paid": 3.4982508745633822,
- "days_processed": 9,
+ "days_processed": 10,
  "avg_share_value": 5000.0,
  "cooldown": {}
 }

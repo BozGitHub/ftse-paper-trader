@@ -1,7 +1,7 @@
 {
  "ok": true,
- "run_at": "2026-12-29T22:45:17+00:00",
- "last_date": "2026-12-29",
+ "run_at": "2026-12-30T23:37:49+00:00",
+ "last_date": "2026-12-30",
  "universe": 100,
  "valid": 99,
  "problems": [
@@ -9,7 +9,6 @@
  ],
  "warnings": [],
  "messages": [
-  "Constituents unchanged.",
-  "Used the bot's own saved close where Yahoo's had changed: SGRO.L 2026-12-23."
+  "Constituents unchanged."
  ]
 }
