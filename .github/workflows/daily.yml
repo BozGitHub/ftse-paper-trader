@@ -2,8 +2,9 @@ name: Daily paper trade
 
 on:
   schedule:
-    # Weekdays 17:20 UTC = 17:20 UK time in winter, 18:20 in summer (after the 16:30 close)
-    - cron: "20 17 * * 1-5"
+    # GitHub starts these 4 to 8 hours late, so ask every hour from the morning on.
+    # trader/due.py lets one through each evening, from 17:45 UK time, and stops the rest.
+    - cron: "7 8-17 * * 1-5"
   workflow_dispatch:
     inputs:
       backtest:
@@ -21,25 +22,38 @@ concurrency:
 jobs:
   run:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 130  # up to 90 waiting for the closing prices
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}  # the newest version, so a queued start sees the run before it
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
           cache: pip
-      - run: pip install -r requirements.txt
+
+      - name: Is tonight's run due?
+        id: due
+        if: github.event_name == 'schedule'
+        run: python -m trader.due
+
+      - name: Install
+        id: go
+        if: github.event_name != 'schedule' || steps.due.outputs.go == 'true'
+        run: pip install -r requirements.txt
 
       - name: Practice run over the past year (new portfolios, or when asked)
+        if: steps.go.outcome == 'success'
         run: python -m trader.run ${{ inputs.backtest && '--backtest' || '--backtest-missing' }}
 
       - name: Today's run
         id: live
+        if: steps.go.outcome == 'success'
         continue-on-error: true
         run: python -m trader.run
 
       - name: Save results
-        if: always()
+        if: always() && steps.go.outcome != 'skipped'
         run: |
           git config user.name "paper-trader-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -49,7 +63,7 @@ jobs:
           git push
 
       - name: Phone notification
-        if: always()
+        if: always() && steps.go.outcome != 'skipped'
         env:
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
         run: python -m trader.notify ${{ steps.live.outcome == 'failure' && '--failed' || '' }}

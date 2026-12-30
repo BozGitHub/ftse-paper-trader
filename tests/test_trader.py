@@ -6,7 +6,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from trader import analysis, data, elliott, factors, market, notify, portfolio, run, tracker, universe
+from trader import analysis, data, due, elliott, factors, market, notify, portfolio, run, tracker, universe
 
 ROOT = Path(__file__).resolve().parent.parent
 CFG = json.loads((ROOT / "config.json").read_text())
@@ -344,3 +344,22 @@ def test_a_pair_shares_one_download(tmp_path, monkeypatch, md):
     two = run._prices(["A.L", "B.L"], p, "100")
     assert len(calls) == 1 and (two.close.iloc[-1] > 0).any()
     run._downloads.clear()
+
+
+def test_evening_run_happens_once_and_after_the_close():
+    from datetime import datetime
+
+    def at(day, hh, mm=0, month=12):
+        return datetime(2026, month, day, hh, mm, tzinfo=due.LONDON)
+
+    done_tue = at(29, 17, 47)
+    assert due.decide(at(30, 13), done_tue) == (False, 0)            # too early: leave it to a later start
+    assert due.decide(at(30, 16, 45), done_tue) == (True, 3600)      # near enough: wait for 17:45
+    assert due.decide(at(30, 19), done_tue) == (True, 0)
+    assert due.decide(at(30, 19), at(30, 17, 47)) == (False, 0)      # already done tonight
+    assert due.decide(at(31, 1), done_tue) == (True, 0)              # after midnight, last night's still missing
+    assert due.decide(at(31, 1), at(30, 17, 47)) == (False, 0)
+    assert due.decide(at(31, 19), at(31, 1, 8)) == (True, 0)         # last night's late run doesn't count as tonight's
+    assert due.decide(at(26, 2), at(25, 17, 47)) == (False, 0)       # Saturday, Friday's is done
+    assert due.decide(at(26, 2), at(24, 17, 47)) == (True, 0)        # Saturday, Friday's is missing
+    assert due.decide(at(15, 16, 45, month=7), None) == (True, 3600)  # summer time

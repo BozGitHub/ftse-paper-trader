@@ -99,7 +99,7 @@ docs/                    the dashboard (GitHub Pages)
 
 ## Running it
 
-- **Automatically:** `.github/workflows/daily.yml` runs at 17:20 UTC on weekdays.
+- **Automatically:** `.github/workflows/daily.yml` runs once each weekday evening, from 17:45 UK time. GitHub starts scheduled jobs hours late, so it asks every hour and `trader/due.py` lets one through.
 - **By hand:** GitHub → Actions → *Daily paper trade* → *Run workflow*. Tick the box to
   redo the practice year.
 - **Locally:** `pip install -r requirements.txt`, then `python -m trader.run`.
