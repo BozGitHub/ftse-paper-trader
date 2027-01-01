@@ -1,6 +1,6 @@
 {
  "ok": true,
- "run_at": "2026-12-31T17:45:31+00:00",
+ "run_at": "2027-01-01T17:45:27+00:00",
  "last_date": "2026-12-31",
  "universe": 268,
  "valid": 267,
@@ -10,6 +10,7 @@
  "warnings": [],
  "messages": [
   "Constituents unchanged. Constituents unchanged. FTSE 350 without 82 funds: 268 companies.",
-  "Used the bot's own saved close where Yahoo's had changed: SGRO.L 2026-12-23."
+  "Used the bot's own saved close where Yahoo's had changed: SGRO.L 2026-12-23.",
+  "No new trading day since the last run (weekend or holiday)."
  ]
 }
